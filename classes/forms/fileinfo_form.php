@@ -147,8 +147,8 @@ class fileinfo_form extends \moodleform {
 
         if ($alreadystored) {
             $this->set_state($data, $metadata->releasestate);
-        } else if ($preference && !is_null($preference->releasestate)) {
-            $this->set_state($data, $preference->releasestate);
+        } else if ($preference && !is_null($preference->state)) {
+            $this->set_state($data, $preference->state);
         }
 
         $supportedlicences = oermod::get_supported_licences($element);

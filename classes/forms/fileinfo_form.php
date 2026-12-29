@@ -383,7 +383,7 @@ class fileinfo_form extends \moodleform {
      * @throws \coding_exception
      */
     public function validation($data, $files) {
-        $errors = [];
+        $errors = self::validate_select_values($this->_form, $data);
         $reqfields = static::get_required_fields();
         if (isset($data['upload']) && isset($data['ignore']) && $data['upload'] == 1 && $data['ignore'] == 1) {
             $errors['ignore'] = get_string('uploadignoreerror', 'local_oer');
@@ -455,6 +455,111 @@ class fileinfo_form extends \moodleform {
         }
         if (\core_text::strlen($data['title']) > 255) {
             $errors['title'] = get_string('maximumchars', '', 255);
+        }
+        return $errors;
+    }
+
+    /**
+     * Clean the submitted values, because the fragment does not use the types that are defined in the form.
+     *
+     * @param array $fromform
+     * @return array
+     * @throws \coding_exception
+     */
+    public function clean_values(array $fromform): array {
+        $fromform['title'] = clean_param($fromform['title'] ?? '', PARAM_TEXT);
+        $fromform = self::clean_shared_values($fromform);
+        // The creator is defined by the element, not by the user.
+        $element = filelist::get_single_file($this->_customdata['courseid'], $this->_customdata['identifier']);
+        $fromform['creator'] = $element->get_subplugin();
+        return $fromform;
+    }
+
+    /**
+     * Clean the values of the fields that are used in the fileinfo form and in the preference form.
+     *
+     * @param array $fromform
+     * @return array
+     * @throws \coding_exception
+     */
+    public static function clean_shared_values(array $fromform): array {
+        if (isset($fromform['storedtags'])) {
+            $fromform['storedtags'] = clean_param($fromform['storedtags'], PARAM_TEXT);
+        }
+        if (isset($fromform['storedperson'])) {
+            $fromform['storedperson'] = self::clean_persons($fromform['storedperson']);
+        }
+        foreach (oerclassification::get_enabled_plugins() as $plugin => $fullname) {
+            // @codeCoverageIgnoreStart
+            // This code is not reachable without subplugins installed.
+            $frankenstyle = 'oerclassification_' . $plugin;
+            if (isset($fromform[$frankenstyle]) && is_array($fromform[$frankenstyle])) {
+                [, $selectdata] = self::load_classification_plugin_values($plugin);
+                $fromform[$frankenstyle] = array_values(array_filter(
+                    $fromform[$frankenstyle],
+                    fn($code) => is_string($code) && isset($selectdata[$code])
+                ));
+            }
+            if (empty($fromform[$frankenstyle]) || !is_array($fromform[$frankenstyle])) {
+                unset($fromform[$frankenstyle]);
+            }
+            // @codeCoverageIgnoreEnd
+        }
+        return $fromform;
+    }
+
+    /**
+     * Clean the list of persons. Only the known fields of a person are used.
+     *
+     * @param string $json List of persons as JSON string
+     * @return string
+     * @throws \coding_exception
+     */
+    private static function clean_persons(string $json): string {
+        $stored = json_decode($json, true);
+        if (!is_array($stored) || !is_array($stored['persons'] ?? null)) {
+            return '';
+        }
+        $persons = [];
+        foreach ($stored['persons'] as $person) {
+            if (!is_array($person)) {
+                continue;
+            }
+            $cleaned = ['role' => clean_param($person['role'] ?? '', PARAM_ALPHA)];
+            foreach (['firstname', 'lastname', 'fullname'] as $field) {
+                if (isset($person[$field])) {
+                    $cleaned[$field] = clean_param($person[$field], PARAM_TEXT);
+                }
+            }
+            $hasname = isset($cleaned['fullname']) || isset($cleaned['firstname'], $cleaned['lastname']);
+            if ($cleaned['role'] !== '' && $hasname) {
+                $persons[] = $cleaned;
+            }
+        }
+        return json_encode(['persons' => $persons], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * Check that the submitted values of the select fields are available in the form.
+     *
+     * @param \MoodleQuickForm $mform
+     * @param array $data
+     * @return array Errors with the field name as key
+     * @throws \coding_exception
+     */
+    public static function validate_select_values(\MoodleQuickForm $mform, array $data): array {
+        $errors = [];
+        foreach (['context', 'license', 'language', 'resourcetype'] as $field) {
+            if (!isset($data[$field]) || !$mform->elementExists($field)) {
+                continue;
+            }
+            $value = $data[$field];
+            $options = array_map(fn($option) => (string) $option['attr']['value'], $mform->getElement($field)->_options);
+            // The languages are loaded from an external server that may not be available, so also accept valid codes.
+            $islanguage = $field == 'language' && is_string($value) && preg_match('/^[a-z]{2}$/D', $value);
+            if (!is_scalar($value) || (!in_array((string) $value, $options, true) && !$islanguage)) {
+                $errors[$field] = get_string('invaliddata', 'error');
+            }
         }
         return $errors;
     }

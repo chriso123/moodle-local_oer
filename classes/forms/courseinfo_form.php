@@ -217,6 +217,8 @@ class courseinfo_form extends \moodleform {
                 case 'language':
                     if (strlen($value) > 2) {
                         $errors[$group] = get_string('maximumchars', '', 2);
+                    } else if (!preg_match('/^(0|[a-z]{2})?$/D', $value)) {
+                        $errors[$group] = get_string('invaliddata', 'error');
                     }
                     break;
                 case 'ignored':
@@ -308,6 +310,24 @@ class courseinfo_form extends \moodleform {
         $checkboxidentifier = $identifier . '_edited';
         $data[$checkbox] = $course->$checkboxidentifier;
         return $mform;
+    }
+
+    /**
+     * Clean the submitted values, because the fragment does not use the types that are defined in the form.
+     *
+     * The checkboxes are reduced to 0 and 1. The texts are stored as they are and have to be escaped or cleaned for output.
+     *
+     * @param array $fromform
+     * @return array
+     */
+    public function clean_values(array $fromform): array {
+        foreach ($fromform as $key => $value) {
+            $identifier = $this->parse_identifier($key);
+            if ($identifier == 'ignored' || str_ends_with($identifier, '_edited')) {
+                $fromform[$key] = empty($value) ? 0 : 1;
+            }
+        }
+        return $fromform;
     }
 
     /**

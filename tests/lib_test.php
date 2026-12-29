@@ -285,7 +285,7 @@ final class lib_test extends \advanced_testcase {
 
         $settings = [
             'courseid' => $course->id,
-            'context' => 2,
+            'context' => 1,
             'license' => 'cc-4.0',
             'storedperson' => '',
             'storedtags' => 'preferencetag',
@@ -295,7 +295,7 @@ final class lib_test extends \advanced_testcase {
         ];
         $this->assertSame('{"saved":"true"}', $this->fragment($course->id, 'PreferenceFormSave', ['settings' => $settings]));
         $record = $DB->get_record('local_oer_preference', ['courseid' => $course->id]);
-        $this->assertEquals(2, $record->context);
+        $this->assertEquals(1, $record->context);
         $this->assertSame('preferencetag', $record->tags);
         $this->assertNull($record->language);
 
@@ -502,6 +502,119 @@ final class lib_test extends \advanced_testcase {
             $this->assertSame('metadatanotwritable', $exception->errorcode);
         }
         $this->assertSame('Released', $DB->get_field('local_oer_elements', 'title', ['identifier' => $identifier]));
+    }
+
+    /**
+     * Test that the values of the file form are cleaned before they are stored.
+     *
+     * @return void
+     */
+    public function test_output_fragment_fileinfo_values_are_cleaned(): void {
+        global $DB;
+        [$course, $identifier] = $this->prepare_course();
+        $persons = [
+            '{"role":"Author","firstname":"<b>Ädä</b>","lastname":"Lovelace","other":"value"}',
+            '{"role":"Publisher","fullname":"TU Graz"}',
+            '{"role":"Author"}',
+            '"text"',
+        ];
+        $settings = fromform::fileinfoform_submit(
+            $course->id,
+            $identifier,
+            '<b>Title</b> & 5 < 6',
+            'if a<b',
+            1,
+            'cc-4.0',
+            'en',
+            1,
+            $persons,
+            1,
+            0,
+            ['<i>tag</i>', 'other']
+        );
+        $settings['creator'] = 'stdClass';
+        $result = $this->fragment($course->id, 'FileinfoFormSave', ['identifier' => $identifier, 'settings' => $settings]);
+        $this->assertSame('true', json_decode($result)->saved);
+        $record = $DB->get_record('local_oer_elements', ['identifier' => $identifier]);
+        $this->assertSame('Title & 5 < 6', $record->title);
+        $this->assertSame('if a<b', $record->description);
+        $this->assertSame('tag,other', $record->tags);
+        $this->assertSame([
+            ['role' => 'Author', 'firstname' => 'Ädä', 'lastname' => 'Lovelace'],
+            ['role' => 'Publisher', 'fullname' => 'TU Graz'],
+        ], json_decode($record->persons, true)['persons']);
+
+        // Titles that have been stored before are cleaned for the list.
+        $DB->set_field('local_oer_elements', 'title', '<b>Old</b>');
+        $this->assertSame('Old', filelist::get_simple_file($course->id, $identifier)['title']);
+
+        // A title that only consists of tags is empty.
+        $settings['title'] = '<b></b>';
+        $html = $this->fragment($course->id, 'FileinfoFormSave', ['identifier' => $identifier, 'settings' => $settings]);
+        $this->assertStringContainsString('<form', $html);
+    }
+
+    /**
+     * Values that are not available in the select fields.
+     *
+     * @return array
+     */
+    public static function select_value_provider(): array {
+        return [
+            'Context' => ['context', '99'],
+            'Licence' => ['license', 'unknownlicence'],
+            'Language' => ['language', 'xyz'],
+            'Resource type' => ['resourcetype', '99'],
+            'List instead of a value' => ['context', ['1']],
+        ];
+    }
+
+    /**
+     * Test that unknown values of select fields are not stored.
+     *
+     * @dataProvider select_value_provider
+     * @param string $field
+     * @param string|array $value
+     * @return void
+     */
+    public function test_output_fragment_unknown_select_values(string $field, $value): void {
+        global $DB;
+        [$course, $identifier] = $this->prepare_course();
+        $settings = fromform::fileinfoform_submit($course->id, $identifier, 'Title', '', 1, 'cc-4.0', 'en', 1, [], 0, 0);
+        $settings[$field] = $value;
+        $html = $this->fragment($course->id, 'FileinfoFormSave', ['identifier' => $identifier, 'settings' => $settings]);
+        $this->assertStringContainsString('<form', $html);
+        $html = $this->fragment($course->id, 'PreferenceFormSave', ['settings' => $settings]);
+        $this->assertStringContainsString('<form', $html);
+        $this->assertEquals(0, $DB->count_records('local_oer_elements'));
+        $this->assertEquals(0, $DB->count_records('local_oer_preference'));
+    }
+
+    /**
+     * Test that checkboxes and the language of the course metadata are checked.
+     *
+     * @return void
+     */
+    public function test_output_fragment_courseinfo_values_are_checked(): void {
+        global $DB;
+        [$course] = $this->prepare_course();
+        $code = 'moodlecourse-' . $course->id;
+        $settings = [
+            'ignored_' . $code => 0,
+            'coursename_' . $code => 'New name',
+            'coursename_edited_' . $code => 'text',
+            'language_' . $code => '<b',
+            'language_edited_' . $code => 1,
+        ];
+        $html = $this->fragment($course->id, 'CourseinfoFormSave', ['settings' => $settings]);
+        $this->assertStringContainsString('<form', $html);
+
+        $settings['language_' . $code] = 'en';
+        $this->assertSame('{"saved":"true"}', $this->fragment($course->id, 'CourseinfoFormSave', ['settings' => $settings]));
+        $record = $DB->get_record('local_oer_courseinfo', ['courseid' => $course->id], '*', MUST_EXIST);
+        $this->assertSame('New name', $record->coursename);
+        $this->assertEquals(1, $record->coursename_edited);
+        $this->assertSame('en', $record->language);
     }
 
     /**

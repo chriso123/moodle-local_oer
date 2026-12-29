@@ -166,7 +166,7 @@ class filelist {
                     'contenthash' => $decomposed->valuetype == 'contenthash' ? $decomposed->value : '',
                     'identifier' => htmlentities($element->get_identifier()),
                     'idhash' => hash('SHA1', $element->get_identifier()),
-                    'title' => $element->get_title(),
+                    'title' => clean_param($element->get_title(), PARAM_TEXT), // Titles can also come from external systems.
                     'mimetype' => $element->get_mimetype(),
                     'icon' => $icon,
                     'timemodified' => $metadata->timemodified ?? '-',

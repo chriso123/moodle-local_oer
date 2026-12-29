@@ -112,7 +112,7 @@ final class fileinfo_form_test extends \advanced_testcase {
             'Unittest',
             'Test set state method',
             1,
-            'cc',
+            'cc-4.0',
             'en',
             1,
             [],
@@ -497,7 +497,7 @@ final class fileinfo_form_test extends \advanced_testcase {
             'Unittest',
             'Test set state method',
             1,
-            'cc',
+            'cc-4.0',
             'en',
             1,
             [],
@@ -759,7 +759,12 @@ final class fileinfo_form_test extends \advanced_testcase {
      * @return void
      */
     public function test_validation_title_length_multibyte(): void {
-        $form = (new \ReflectionClass(fileinfo_form::class))->newInstanceWithoutConstructor();
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $testcourse = new testcourse();
+        $course = $testcourse->generate_testcourse($this->getDataGenerator());
+        $identifier = $testcourse->get_identifier_of_first_found_file($course);
+        $form = new fileinfo_form(null, ['courseid' => $course->id, 'identifier' => $identifier]);
         $this->assertArrayNotHasKey('title', $form->validation(['title' => str_repeat('ü', 255)], []));
         $this->assertArrayHasKey('title', $form->validation(['title' => str_repeat('ü', 256)], []));
     }

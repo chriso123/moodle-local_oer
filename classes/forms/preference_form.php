@@ -123,9 +123,20 @@ class preference_form extends \moodleform {
      * @throws \coding_exception
      */
     public function validation($data, $files) {
-        $errors = [];
         // No release validation checks needed for preferences.
-        return $errors;
+        return fileinfo_form::validate_select_values($this->_form, $data);
+    }
+
+    /**
+     * Clean the submitted values, because the fragment does not use the types that are defined in the form.
+     *
+     * @param array $fromform
+     * @return array
+     * @throws \coding_exception
+     */
+    public function clean_values(array $fromform): array {
+        $fromform['creator'] = 'preference';
+        return fileinfo_form::clean_shared_values($fromform);
     }
 
     /**

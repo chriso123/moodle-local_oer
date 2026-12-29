@@ -124,6 +124,7 @@ function local_oer_output_fragment_formdata(array $args): string {
             $formdata = json_decode($args['params']);
             parse_str($formdata->settings, $fromform);
             $fromform['courseid'] = $courseid; // The capability has been checked for this course.
+            $fromform = $mform->clean_values($fromform);
             $mform->set_data($fromform);
             $errors = $mform->validation($fromform, []);
             if (!empty($errors)) {
@@ -159,6 +160,7 @@ function local_oer_output_fragment_formdata(array $args): string {
             if (isset($params->preference) && $params->preference == 'reset') {
                 \local_oer\forms\fileinfo_form::reset_form_data_to_preference_values($fromform);
             }
+            $fromform = $mform->clean_values($fromform);
             $mform->set_data($fromform);
             $errors = $mform->validation($fromform, []);
             if (!empty($errors) || (isset($params->preference) && $params->preference == 'reset')) {
@@ -178,6 +180,7 @@ function local_oer_output_fragment_formdata(array $args): string {
             $mform = new \local_oer\forms\preference_form(null, ['courseid' => $courseid]);
             parse_str($params->settings, $fromform);
             $fromform['courseid'] = $courseid; // The capability has been checked for this course.
+            $fromform = $mform->clean_values($fromform);
             $mform->set_data($fromform);
             $errors = $mform->validation($fromform, []);
             if (!empty($errors)) {

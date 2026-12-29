@@ -96,7 +96,7 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
                         </div>
                         <div class="col-sm">
                             {{#metadata.personlist}}
-                                <span class="badge badge-info">{{role}}: {{firstname}} {{lastname}}</span>
+                                <span class="badge badge-info">{{role}}: {{#fullname}}{{fullname}}{{/fullname}}{{^fullname}}{{firstname}} {{lastname}}{{/fullname}}</span>
                             {{/metadata.personlist}}
                         </div>
                     </div>

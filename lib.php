@@ -151,6 +151,10 @@ function local_oer_output_fragment_formdata(array $args): string {
             \local_oer\identifier::strict_validate($identifier);
             $fromform['courseid'] = $courseid; // The capability has been checked for this course.
             $fromform['identifier'] = $identifier;
+            $element = \local_oer\filelist::get_single_file($courseid, $identifier);
+            if (!$element || !$element->get_elementstate()->writable) {
+                throw new \moodle_exception('metadatanotwritable', 'local_oer');
+            }
             $mform = new \local_oer\forms\fileinfo_form(null, ['courseid' => $courseid, 'identifier' => $identifier]);
             if (isset($params->preference) && $params->preference == 'reset') {
                 \local_oer\forms\fileinfo_form::reset_form_data_to_preference_values($fromform);

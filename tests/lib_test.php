@@ -481,6 +481,30 @@ final class lib_test extends \advanced_testcase {
     }
 
     /**
+     * Test that the metadata of a released file cannot be changed anymore.
+     *
+     * @return void
+     */
+    public function test_output_fragment_fileinfo_released(): void {
+        global $DB;
+        [$course, $identifier] = $this->prepare_course();
+        $person = ['{"role":"Author","firstname":"Ada","lastname":"Lovelace"}'];
+        $settings = fromform::fileinfoform_submit($course->id, $identifier, 'Released', '', 1, 'cc-4.0', 'en', 1, $person, 1, 0);
+        $this->fragment($course->id, 'FileinfoFormSave', ['identifier' => $identifier, 'settings' => $settings]);
+        (new snapshot($course->id))->create_snapshot_of_course_files(1);
+        $this->assertEquals(1, $DB->count_records('local_oer_snapshot'));
+
+        $settings['title'] = 'Changed';
+        try {
+            $this->fragment($course->id, 'FileinfoFormSave', ['identifier' => $identifier, 'settings' => $settings]);
+            $this->fail('An exception should have been thrown.');
+        } catch (\moodle_exception $exception) {
+            $this->assertSame('metadatanotwritable', $exception->errorcode);
+        }
+        $this->assertSame('Released', $DB->get_field('local_oer_elements', 'title', ['identifier' => $identifier]));
+    }
+
+    /**
      * Form types to select the course metadata of a file.
      *
      * @return array

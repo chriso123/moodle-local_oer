@@ -137,12 +137,13 @@ const saveForm = async (modal, element, options, type, title) => {
     formSubmit.then(async (response) => {
         if (response.indexOf('<form') !== -1) {
             modal.destroy();
-            if (options.hasOwnProperty('preference')) {
-                delete options.preference;
+            delete options.preference;
+            if (options.identifier !== undefined) {
+                // The spinner has to be replaced, as the form can be cancelled.
                 replaceFileInfo(await Service.loadFile(options.identifier));
             }
             showFormModal(formSubmit, type, title, options);
-        } else if (type === 'FileinfoForm') {
+        } else if (type === 'FileinfoForm' || type === 'CourseToFileForm') {
             replaceFileInfo(await Service.loadFile(options.identifier));
         } else if (type === 'PreferenceForm') {
             prepareFiles(await Service.loadFiles(), true);

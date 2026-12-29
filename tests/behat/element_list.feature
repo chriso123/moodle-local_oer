@@ -42,9 +42,6 @@ Feature: The files of a course are listed
     And I should see "Marked for release" in the "bravo.txt" "local_oer > Element"
     And I should see "All requirements are met." in the "bravo.txt" "local_oer > Element"
     And I should see "Ignored" in the "charlie.png" "local_oer > Element"
-    And I click on "Filter dropdown" "button"
-    And I click on "Show not ignored elements" "menuitem"
-    And I should not see "charlie.png"
     And the page should meet accessibility standards
 
   Scenario Outline: Files can be filtered
@@ -100,9 +97,6 @@ Feature: The files of a course are listed
     And I reload the page
     And I should see "List" in the "Display dropdown" "button"
     And I should see "Marked for release" in the "bravo.txt" "local_oer > Element"
-    And I click on "Filter dropdown" "button"
-    And I click on "Show not ignored elements" "menuitem"
-    And I should not see "charlie.png"
     And the page should meet accessibility standards
 
   Scenario: Long lists are split into pages

@@ -33,8 +33,8 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
     }
 }}
 
-<div class="card-deck col-sm-6 col-md-6 col-lg-4 col-xl-3" {{#ignore}}style="opacity: 0.5;"{{/ignore}}>
-    <div data-oerid="{{identifier}}" class="card shadow-sm mb-4">
+<div class="card-deck col-sm-6 col-md-6 col-lg-4 col-xl-3">
+    <div data-oerid="{{identifier}}" class="card shadow-sm mb-4{{#ignore}} local_oer-ignored{{/ignore}}">
         <div class="card-header container">
             <div class="row">
                 {{> local_oer/file-action-menu }}

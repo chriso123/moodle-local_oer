@@ -1,0 +1,14 @@
+/* Ignored elements are toned down by background and border, so that the text keeps its full contrast. */
+.card.local_oer-ignored,
+.list-group-item.local_oer-ignored {
+    background-color: #f0f0f0;
+    border-style: dashed;
+}
+
+.local_oer-ignored .list-group .list-group-item {
+    background-color: transparent;
+}
+
+.local_oer-ignored .img-thumbnail {
+    opacity: 0.5;
+}

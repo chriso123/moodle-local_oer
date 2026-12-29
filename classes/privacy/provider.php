@@ -61,7 +61,9 @@ class provider implements
             [
                         'userid' => 'privacy:metadata:local_oer_userlist:userid',
                         'type' => 'privacy:metadata:local_oer_userlist:type',
+                        'usermodified' => 'privacy:metadata:usermodified',
                         'timecreated' => 'privacy:metadata:local_oer_userlist:timecreated',
+                        'timemodified' => 'privacy:metadata:timemodified',
                 ],
             'privacy:metadata:local_oer_userlist'
         );

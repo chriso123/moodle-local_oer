@@ -26,7 +26,7 @@
 namespace local_oer\plugininfo;
 
 // Although this is stated as unexpected check from codechecker, removing this line causes an error.
-// @codingStandardsIgnoreLine
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalNotNeeded
 defined('MOODLE_INTERNAL') || die();
 
 use core\plugininfo\base, moodle_url, part_of_admin_tree, admin_settingpage, core_component;

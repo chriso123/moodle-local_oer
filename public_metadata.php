@@ -26,7 +26,7 @@
 // This script serves public accessible information.
 // No guest user check or other login is required.
 // Metadata served by this script has been released.
-// @codingStandardsIgnoreLine
+// phpcs:ignore moodle.Files.RequireLogin.Missing
 require_once('../../config.php');
 
 if (get_config('local_oer', 'pullservice') != 1) {

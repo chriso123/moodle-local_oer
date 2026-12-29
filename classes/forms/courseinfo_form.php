@@ -97,9 +97,10 @@ class courseinfo_form extends \moodleform {
             $checkbox = 'ignored_' . $course->coursecode;
             $groupname = 'ignoredgroup_' . $course->coursecode;
             if ($course->deleted != 1) {
-                $group[] =& $mform->createElement('advcheckbox', $checkbox, '');
+                $group[] =& $mform->createElement('advcheckbox', $checkbox, '', get_string('ignoredcourse', 'local_oer'));
+            } else {
+                $group[] =& $mform->createElement('html', get_string('ignoredcourse', 'local_oer'));
             }
-            $group[] =& $mform->createElement('html', get_string('ignoredcourse', 'local_oer'));
             $mform->addGroup($group, $groupname, get_string('ignorecourse', 'local_oer'), ' ', false);
             $mform->addHelpButton($groupname, 'ignorecourse', 'local_oer');
             $data[$checkbox] = $course->ignored;

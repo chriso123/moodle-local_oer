@@ -42,14 +42,18 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
     </form>
 {{/isadmin}}
 <table class="flexible generaltable generalbox">
+    <thead>
     <tr>
-        <th>{{#str}} course {{/str}}</th>
-        <th>{{#str}} files {{/str}}</th>
+        <th scope="col">{{#str}} course {{/str}}</th>
+        <th scope="col">{{#str}} files {{/str}}</th>
     </tr>
+    </thead>
+    <tbody>
     {{#courses}}
         <tr>
             <td class="text-left"><a href="{{url}}">{{course}}</a></td>
             <td class="text-left">{{files}}</td>
         </tr>
     {{/courses}}
+    </tbody>
 </table>

@@ -36,13 +36,16 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
     }
   }}
 <table class="flexible generaltable generalbox">
+    <thead>
     <tr>
-        <th>{{#str}} course{{/str}}</th>
-        <th>{{#str}} type, local_oer{{/str}}</th>
-        <th>{{#str}} message, local_oer{{/str}}</th>
-        <th>{{#str}} plugin {{/str}}</th>
-        <th>{{#str}} time{{/str}}</th>
+        <th scope="col">{{#str}} course{{/str}}</th>
+        <th scope="col">{{#str}} type, local_oer{{/str}}</th>
+        <th scope="col">{{#str}} message, local_oer{{/str}}</th>
+        <th scope="col">{{#str}} plugin {{/str}}</th>
+        <th scope="col">{{#str}} time{{/str}}</th>
     </tr>
+    </thead>
+    <tbody>
     {{#logs}}
         <tr>
             <td class="text-center"><a href="{{url}}">{{courseid}}</a></td>
@@ -52,4 +55,5 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
             <td class="text-center">{{#userdate}} {{timecreated}}, %Y-%m-%d %H:%M:%S {{/userdate}}</td>
         </tr>
     {{/logs}}
+    </tbody>
 </table>

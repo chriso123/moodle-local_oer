@@ -128,7 +128,7 @@ class snapshot {
             // At least one criterion is not fulfilled, file cannot be released.
             if ($metadata->releasestate == 1) {
                 // So the file cannot be released, but the state is release? There has to be an error somewhere - add to log.
-                logger::add($this->courseid, logger::LOGERROR, 'Element with identifier ' . $metadata->identifier .
+                logger::add($this->courseid, logger::LOGERROR, 'Element with identifier ' . $element->get_identifier() .
                         ' is set to release, but does not fulfill all requirements.');
             }
             return;

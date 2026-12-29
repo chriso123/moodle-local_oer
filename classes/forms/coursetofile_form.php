@@ -77,7 +77,7 @@ class coursetofile_form extends \moodleform {
         foreach ($courses as $course) {
             $moodleurl = new \moodle_url('/course/view.php', ['id' => $course['id']]);
             $url = '<a target="_blank" href="' . $moodleurl->out() . '">' . get_string('tocourse', 'local_oer') . '</a>';
-            $editor = $course['editor'] ? '<span class="badge badge-info">Editor</span>' : '';
+            $editor = $course['editor'] ? '<span class="badge bg-info text-white">Editor</span>' : '';
             $header = '<h4 class="bg-light">' . $editor . $course['name'] . ' (' . $url . ')</h4>';
             $mform->addElement('html', $header);
             if (empty($course['courseinfo'])) {

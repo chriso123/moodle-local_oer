@@ -45,7 +45,7 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
     <div class="row justify-content-md-center">
         <div>
             <label for="local-oer-pagination-select">{{#str}} amount, local_oer {{/str}}:</label>
-            <select class="custom-select" name="amount" id="local-oer-pagination-select">
+            <select class="custom-select form-select" name="amount" id="local-oer-pagination-select">
                 {{#selectoptions}}
                     <option value="{{value}}"{{#selected}} selected{{/selected}}>{{value}}</option>
                 {{/selectoptions}}
@@ -57,7 +57,7 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
                     <li class="page-item{{^previous}} disabled{{/previous}}"{{^previous}} disabled{{/previous}} data-page="previous">
                         <a class="page-link" href="#" data-page="previous" aria-label="Previous" {{^previous}} disabled{{/previous}}>
                             <span aria-hidden="true" data-page="previous" {{^previous}} disabled{{/previous}}>&laquo;</span>
-                            <span class="sr-only" data-page="previous" {{^previous}} disabled{{/previous}}>Previous</span>
+                            <span class="sr-only visually-hidden" data-page="previous" {{^previous}} disabled{{/previous}}>Previous</span>
                         </a>
                     </li>
                 {{/control}}
@@ -70,7 +70,7 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
                     <li class="page-item {{^next}} disabled{{/next}}" {{^next}} disabled{{/next}} data-page="next">
                         <a class="page-link" href="#" data-page="next" aria-label="Next" {{^next}} disabled{{/next}}>
                             <span aria-hidden="true" data-page="next" {{^next}} disabled{{/next}}>&raquo;</span>
-                            <span class="sr-only" data-page="next" {{^next}} disabled{{/next}}>Next</span>
+                            <span class="sr-only visually-hidden" data-page="next" {{^next}} disabled{{/next}}>Next</span>
                         </a>
                     </li>
                 {{/control}}

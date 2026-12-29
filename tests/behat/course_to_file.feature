@@ -38,6 +38,15 @@ Feature: The course metadata can be selected for each file
     And I click on "Overwrite coursemetada for each file" "link" in the "lecture.pdf" "local_oer > Element"
     Then the field "External course" matches value "0"
 
+  Scenario: The course metadata can be expanded in the selection
+    Given the following config values are set as admin:
+      | coursetofile | 1 | local_oer |
+    And I am on the "Course 1" "local_oer > main page" page logged in as "teacher1"
+    When I click on "Overwrite coursemetada for each file" "link" in the "lecture.pdf" "local_oer > Element"
+    Then I should not see "Objective" in the "lecture.pdf" "dialogue"
+    And I click on "Show stored metadata" "link" in the "lecture.pdf" "dialogue"
+    And I should see "Objective" in the "lecture.pdf" "dialogue"
+
   Scenario: The selection is only available when it is enabled in the settings
     Given I am on the "Course 1" "local_oer > main page" page logged in as "teacher1"
     Then "Edit" "link" should exist in the "lecture.pdf" "local_oer > Element"

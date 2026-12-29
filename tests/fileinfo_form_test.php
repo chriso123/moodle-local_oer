@@ -467,6 +467,13 @@ final class fileinfo_form_test extends \advanced_testcase {
         $this->assertEquals('{"persons":[Bess Twishes]}', $newform['storedperson']);
         $this->assertArrayHasKey('ignore', $newform);
         $this->assertEquals(1, $newform['ignore']);
+
+        // Unchecked checkboxes are not submitted, and the preferences do not have to contain a state.
+        $fromform['state'] = null;
+        $DB->update_record('local_oer_preference', (object) $fromform);
+        unset($newform['ignore']);
+        fileinfo_form::reset_form_data_to_preference_values($newform);
+        $this->assertEquals(0, $newform['ignore']);
     }
 
     /**

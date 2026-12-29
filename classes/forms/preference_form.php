@@ -167,7 +167,7 @@ class preference_form extends \moodleform {
         $record->tags = $fromform['storedtags'] == '' ? null : $fromform['storedtags'];
         $record->language = $fromform['language'] == 'nopref' ? null : $fromform['language'];
         $record->resourcetype = $fromform['resourcetype'] == 'nopref' ? null : $fromform['resourcetype'];
-        $record->state = $fromform['ignore'] == 1 ? 2 : null; // Upload cannot be set in preferences.
+        $record->state = !empty($fromform['ignore']) ? 2 : null; // Upload cannot be set in preferences.
         $record->usermodified = $USER->id;
         $record->timemodified = $timestamp;
         $record->classification = fileinfo_form::prepare_classification_values_to_store($fromform);

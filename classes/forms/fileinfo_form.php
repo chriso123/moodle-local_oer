@@ -667,7 +667,7 @@ class fileinfo_form extends \moodleform {
         $fromform['storedtags'] = $preference->tags ?? $fromform['storedtags'];
         $fromform['language'] = $preference->language ?? $fromform['language'];
         $fromform['resourcetype'] = $preference->resourcetype ?? $fromform['resourcetype'];
-        $fromform['ignore'] = $preference->state ?? $fromform['ignore'];
+        $fromform['ignore'] = $preference->state ?? $fromform['ignore'] ?? 0;
         if (!is_null($preference->classification)) {
             // @codeCoverageIgnoreStart
             // This code is not reachable without subplugins installed.

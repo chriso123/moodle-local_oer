@@ -109,6 +109,16 @@ final class preference_form_test extends \advanced_testcase {
         $mform->update_metadata($entry);
         $record = $DB->get_record('local_oer_preference', ['courseid' => $course->id]);
         $this->assertEquals('Unit test, New tag', $record->tags);
+        $this->assertNull($record->state);
+
+        $entry['ignore'] = 1;
+        $mform->update_metadata($entry);
+        $this->assertEquals(2, $DB->get_field('local_oer_preference', 'state', ['courseid' => $course->id]));
+
+        // Unchecked checkboxes are not submitted.
+        unset($entry['ignore']);
+        $mform->update_metadata($entry);
+        $this->assertNull($DB->get_field('local_oer_preference', 'state', ['courseid' => $course->id]));
     }
 
     /**

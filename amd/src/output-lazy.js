@@ -294,31 +294,11 @@ const showPersonForm = (setInvalid) => {
             modal.destroy();
         });
         modal.getRoot().on(ModalEvents.save, () => {
-            const formData = modal.getRoot().find('form').serialize();
-            const fields = formData.split('&');
-            let role = '';
-            let firstname = '';
-            let lastname = '';
-            fields.forEach((field) => {
-                let pair = field.split('=');
-                let key = pair[0];
-                let value = pair[1];
-                switch (key) {
-                    case 'role':
-                        role = value;
-                        break;
-                    case 'firstname':
-                        firstname = value;
-                        break;
-                    case 'lastname':
-                        lastname = value;
-                        break;
-                }
-            });
+            const formData = new FormData(modal.getRoot().find('form')[0]);
             const name = {
-                role: role,
-                firstname: firstname,
-                lastname: lastname,
+                role: formData.get('role'),
+                firstname: formData.get('firstname').trim(),
+                lastname: formData.get('lastname').trim(),
             };
             addPerson(name);
 
@@ -332,6 +312,32 @@ const showPersonForm = (setInvalid) => {
         }
         return; // For eslint.
     }).catch(Log.error);
+};
+
+/**
+ * Load the people stored in the form.
+ *
+ * Names have been stored URL encoded in the past, so they have to be decoded.
+ *
+ * @param {string} json
+ * @return {{persons: object[]}}
+ */
+const parsePersons = (json) => {
+    const entries = JSON.parse(json);
+    entries.persons.forEach((person) => {
+        ['firstname', 'lastname', 'fullname'].forEach((field) => {
+            if (person[field] === undefined) {
+                return;
+            }
+            try {
+                person[field] = decodeURIComponent(person[field]);
+            } catch (e) {
+                // The name contains a percent sign and is not encoded.
+                Log.debug(e);
+            }
+        });
+    });
+    return entries;
 };
 
 /**
@@ -350,7 +356,7 @@ const addPerson = (person) => {
     }
     let names = document.querySelector('[name="storedperson"]').value;
     if (names !== '') {
-        names = JSON.parse(names);
+        names = parsePersons(names);
         let found = false;
         let update = false;
         names.persons.forEach((storedname, key) => {
@@ -384,7 +390,7 @@ const removePerson = (person) => {
     if (entries === '') {
         return;
     }
-    entries = JSON.parse(entries);
+    entries = parsePersons(entries);
     const persons = {persons: []};
     entries.persons.forEach((storedperson) => {
         if (person.role === storedperson.role
@@ -415,7 +421,7 @@ const showPersons = async () => {
         });
     });
     const results = await Str.get_strings(strings);
-    entries = JSON.parse(entries);
+    entries = parsePersons(entries);
     let persons = {persons: []};
     entries.persons.forEach((person) => {
         let localizedrole = results[0];
@@ -429,9 +435,9 @@ const showPersons = async () => {
             firstname: person.firstname,
             lastname: person.lastname,
             fullname: person.fullname,
-            name: decodeURI(localizedrole + ': ' +
+            name: localizedrole + ': ' +
                 (person.fullname === undefined ?
-                    person.firstname + ' ' + person.lastname : person.fullname))
+                    person.firstname + ' ' + person.lastname : person.fullname)
         });
     });
     renderPersonsTemplate(persons);

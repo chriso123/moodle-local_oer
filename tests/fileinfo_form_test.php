@@ -612,7 +612,8 @@ final class fileinfo_form_test extends \advanced_testcase {
             'courseid' => $course->id,
             'context' => 2,
             'license' => 'cc-4.0',
-            'persons' => '{"persons":[{"role":"Author","firstname":"Ada","lastname":"Lovelace"},' .
+            'persons' => '{"persons":[{"role":"Author","fullname":"Ada Lovelace"},' .
+                '{"role":"Author","firstname":"Ada","lastname":"Lovelace"},' .
                 '{"role":"Presenter","fullname":"Role is not supported"}]}',
             'tags' => 'preferencetag',
             'language' => 'fr',
@@ -635,7 +636,9 @@ final class fileinfo_form_test extends \advanced_testcase {
         $this->assertTrue((bool) $mform->getElementValue('ignore'));
         $this->assertFalse((bool) $mform->getElementValue('upload'));
         $persons = json_decode($mform->getElementValue('storedperson'))->persons;
+        $this->assertIsArray($persons, 'The frontend needs a list, also after duplicates have been removed.');
         $this->assertSame(['Author'], array_column($persons, 'role'), 'Only supported roles are added.');
+        $this->assertSame('Ada', $persons[0]->firstname);
         foreach (['description', 'context', 'tags', 'language', 'resourcetype'] as $field) {
             $this->assertTrue($mform->isElementRequired($field), $field);
         }

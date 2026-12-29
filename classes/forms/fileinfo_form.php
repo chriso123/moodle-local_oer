@@ -126,11 +126,11 @@ class fileinfo_form extends \moodleform {
 
         $this->try_to_remove_duplicates($persons);
 
-        $preferencepersons = new \stdClass();
-        $preferencepersons->persons = $persons;
         $data['storedperson'] = $metadata->persons ?? '';
-        $data['storedperson'] = !$alreadystored && $preference && !is_null($preference->persons)
-                ? json_encode($preferencepersons) : $data['storedperson'];
+        if (!$alreadystored && !empty($persons)) {
+            // Removed duplicates leave gaps in the keys, but the frontend needs a list.
+            $data['storedperson'] = json_encode(['persons' => array_values($persons)]);
+        }
         $data['storedtags'] = $metadata->tags ?? '';
         $data['storedtags'] = !$alreadystored && $preference && !is_null($preference->tags)
                 ? $preference->tags : $data['storedtags'];

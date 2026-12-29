@@ -167,6 +167,7 @@ class coursetofile_form extends \moodleform {
      *
      * For other courses the default is disabled. So only  enabled values are stored.
      * For the course where the file is edited also the case for disabling course metadata is possible.
+     * Courses that do not use the file are skipped.
      *
      * @param array $data
      * @return void
@@ -177,11 +178,15 @@ class coursetofile_form extends \moodleform {
         $table = 'local_oer_coursetofile';
         $file = $this->_customdata;
         $decomposed = identifier::decompose($file['identifier']);
+        $courses = filelist::get_single_file($file['courseid'], $file['identifier'])->get_elementstate()->courses;
         foreach ($data as $key => $state) {
             if (strpos($key, self::COURSEINFO_SEPARATOR) === false) {
                 continue;
             }
             $course = explode(self::COURSEINFO_SEPARATOR, $key);
+            if (!isset($courses[$course[0]])) {
+                continue;
+            }
             if ($DB->record_exists('local_oer_courseinfo', ['courseid' => $course[0], 'coursecode' => $course[1]])) {
                 $params = [
                         'contenthash' => $decomposed->value,

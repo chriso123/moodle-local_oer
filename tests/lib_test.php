@@ -319,6 +319,7 @@ final class lib_test extends \advanced_testcase {
     public function test_output_fragment_coursetofile(): void {
         global $DB;
         [$course, $identifier] = $this->prepare_course();
+        $this->prepare_coursetofile($course->id, $identifier);
         $html = $this->fragment($course->id, 'CourseToFileForm', ['identifier' => $identifier]);
         $this->assertStringContainsString('<form', $html);
 
@@ -428,6 +429,73 @@ final class lib_test extends \advanced_testcase {
         ]);
         $this->assertStringContainsString('changedtag', $html);
         $this->assertStringNotContainsString('othertag', $html);
+    }
+
+    /**
+     * Enable the setting and store metadata for the file, so the course is the editor of it.
+     *
+     * @param int $courseid
+     * @param string $identifier
+     * @return void
+     */
+    private function prepare_coursetofile(int $courseid, string $identifier): void {
+        set_config('coursetofile', 1, 'local_oer');
+        $settings = fromform::fileinfoform_submit($courseid, $identifier, 'Title', 'Text', 1, 'cc-4.0', 'en', 1, [], 0, 0);
+        $this->fragment($courseid, 'FileinfoFormSave', ['identifier' => $identifier, 'settings' => $settings]);
+    }
+
+    /**
+     * Test that only metadata of courses that use the file can be selected.
+     *
+     * @return void
+     */
+    public function test_output_fragment_coursetofile_only_courses_of_file(): void {
+        global $DB;
+        [$course, $identifier] = $this->prepare_course();
+        $this->prepare_coursetofile($course->id, $identifier);
+        [$other] = $this->prepare_other_course();
+        $own = $course->id . coursetofile_form::COURSEINFO_SEPARATOR . 'moodlecourse-' . $course->id;
+        $foreign = $other->id . coursetofile_form::COURSEINFO_SEPARATOR . 'moodlecourse-' . $other->id;
+
+        $params = ['identifier' => $identifier, 'settings' => [$own => 1, $foreign => 1]];
+        $this->assertSame('{"saved":"true"}', $this->fragment($course->id, 'CourseToFileFormSave', $params));
+        $this->assertFalse($DB->record_exists('local_oer_coursetofile', ['courseid' => $other->id]));
+    }
+
+    /**
+     * Form types to select the course metadata of a file.
+     *
+     * @return array
+     */
+    public static function coursetofile_provider(): array {
+        return [
+            'Load, setting disabled' => ['CourseToFileForm', false],
+            'Save, setting disabled' => ['CourseToFileFormSave', false],
+            'Load, course is not the editor' => ['CourseToFileForm', true],
+            'Save, course is not the editor' => ['CourseToFileFormSave', true],
+        ];
+    }
+
+    /**
+     * Test that the course metadata of a file can only be selected in the editor course when the setting is enabled.
+     *
+     * @dataProvider coursetofile_provider
+     * @param string $formtype
+     * @param bool $enabled
+     * @return void
+     */
+    public function test_output_fragment_coursetofile_not_allowed(string $formtype, bool $enabled): void {
+        [$course, $identifier] = $this->prepare_course();
+        if ($enabled) {
+            set_config('coursetofile', 1, 'local_oer');
+        } else {
+            $this->prepare_coursetofile($course->id, $identifier);
+            set_config('coursetofile', 0, 'local_oer');
+        }
+        $key = $course->id . coursetofile_form::COURSEINFO_SEPARATOR . 'moodlecourse-' . $course->id;
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('nopermissions', 'error', get_string('coursetofile', 'local_oer')));
+        $this->fragment($course->id, $formtype, ['identifier' => $identifier, 'settings' => [$key => 1]]);
     }
 
     /**

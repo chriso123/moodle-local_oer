@@ -185,6 +185,7 @@ function local_oer_output_fragment_formdata(array $args): string {
             $params = json_decode($args['params']);
             $identifier = clean_param($params->identifier, PARAM_TEXT);
             \local_oer\identifier::strict_validate($identifier);
+            \local_oer\metadata\coursetofile::require_editor($courseid, $identifier);
             $form = new \local_oer\forms\coursetofile_form(null, ['identifier' => $identifier, 'courseid' => $courseid]);
             return $form->render();
         case 'CourseToFileFormSave':
@@ -194,6 +195,7 @@ function local_oer_output_fragment_formdata(array $args): string {
             $params = json_decode($args['params']);
             $identifier = clean_param($params->identifier, PARAM_TEXT);
             \local_oer\identifier::strict_validate($identifier);
+            \local_oer\metadata\coursetofile::require_editor($courseid, $identifier);
             $mform = new \local_oer\forms\coursetofile_form(null, [
                     'identifier' => $identifier,
                     'courseid' => $courseid,

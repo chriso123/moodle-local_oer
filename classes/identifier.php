@@ -102,7 +102,7 @@ class identifier {
      * Create an identifier as defined in the class header.
      *
      * @param string $platform The platform where the resource comes from (e.g. moodle, opencast ...)
-     * @param string $instance The domain of the hosted instance of that system (http(s):// is removed)
+     * @param string $instance The domain of the hosted instance of that system (http(s):// is removed, port is added with a hyphen)
      * @param string $type The type of the resource (e.g. file, video, course, activity ... )
      * @param string $valuetype The type of the value (id, contenthash ...)
      * @param string $value The value itself
@@ -111,6 +111,8 @@ class identifier {
      */
     public static function compose(string $platform, string $instance, string $type, string $valuetype, string $value): string {
         $instance = str_replace(['https://', 'http://'], '', $instance);
+        // The colon is the separator of the identifier, so it cannot be used for the port.
+        $instance = preg_replace('/^([^\/:]+):(\d+)/', '$1-$2', $instance);
         $combined = $platform . '@' . $instance;
         $list = ['oer', $combined, $type, $valuetype, $value];
         $identifier = implode(':', $list);

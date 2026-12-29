@@ -97,6 +97,10 @@ final class identifier_test extends \advanced_testcase {
         $identifier = identifier::compose($platform, $instance, $type, $valuetype, $value);
         $expected = 'oer:moodle@localhost.root/moodle_instance/:file:contenthash:d7ed44309ee5a94692bbf5c029f96553fc359def';
         $this->assertEquals($expected, $identifier);
+        $identifier = identifier::compose($platform, 'http://localhost:8080/moodle', $type, $valuetype, $value);
+        $expected = 'oer:moodle@localhost-8080/moodle:file:contenthash:d7ed44309ee5a94692bbf5c029f96553fc359def';
+        $this->assertEquals($expected, $identifier);
+        $this->assertEquals('localhost-8080/moodle', identifier::decompose($identifier)->instance);
         $instance = 'local_host.root/moodle_instance/';
         $exception = 'oer:moodle@local_host.root/moodle_instance/:file:contenthash:d7ed44309ee5a94692bbf5c029f96553fc359def';
         $this->expectException('coding_exception');

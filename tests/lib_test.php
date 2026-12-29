@@ -56,6 +56,7 @@ final class lib_test extends \advanced_testcase {
     public function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
+        set_config('allowedlist', 0, 'local_oer'); // Users are only blocked when they are listed.
     }
 
     /**
@@ -504,12 +505,46 @@ final class lib_test extends \advanced_testcase {
      * @return void
      */
     public function test_output_fragment_personform(): void {
-        $this->setAdminUser();
-        $html = local_oer_output_fragment_personform(['creator' => 'oermod_resource\module']);
+        [$course] = $this->prepare_course();
+        $args = ['creator' => 'oermod_resource\module', 'context' => \context_course::instance($course->id)];
+        $html = local_oer_output_fragment_personform($args);
         $this->assertStringContainsString('name="firstname"', $html);
         $this->assertStringContainsString('name="lastname"', $html);
         $this->assertStringContainsString('value="Author"', $html);
         $this->assertStringContainsString('value="Publisher"', $html);
+
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+        $this->expectException(\required_capability_exception::class);
+        local_oer_output_fragment_personform($args);
+    }
+
+    /**
+     * Test that the forms cannot be used by teachers that are not on the list of allowed users.
+     *
+     * @dataProvider formtype_provider
+     * @param string $formtype
+     * @return void
+     */
+    public function test_output_fragment_formdata_user_not_allowed(string $formtype): void {
+        [$course, $identifier] = $this->prepare_course();
+        set_config('allowedlist', 1, 'local_oer');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('nopermissions', 'error', get_string('oer_link', 'local_oer')));
+        $this->fragment($course->id, $formtype, ['identifier' => $identifier, 'settings' => ['courseid' => $course->id]]);
+    }
+
+    /**
+     * Test that the form to add people cannot be used by teachers that are not on the list of allowed users.
+     *
+     * @return void
+     */
+    public function test_output_fragment_personform_user_not_allowed(): void {
+        [$course] = $this->prepare_course();
+        set_config('allowedlist', 1, 'local_oer');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('nopermissions', 'error', get_string('oer_link', 'local_oer')));
+        $context = \context_course::instance($course->id);
+        local_oer_output_fragment_personform(['creator' => 'oermod_resource\module', 'context' => $context]);
     }
 
     /**

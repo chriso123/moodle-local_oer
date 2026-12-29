@@ -32,6 +32,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir . "/externallib.php");
 
 use local_oer\filelist;
+use local_oer\userlist\userlist;
 
 /**
  * Class get_files
@@ -91,6 +92,7 @@ class get_files extends \external_api {
         $context = \context_course::instance($courseid);
         self::validate_context($context);
         require_capability('local/oer:viewitems', $context);
+        userlist::require_allowed();
 
         [$files, $origin] = filelist::get_simple_filelist($courseid);
         return [

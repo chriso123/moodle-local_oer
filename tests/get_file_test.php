@@ -66,6 +66,7 @@ final class get_file_test extends \advanced_testcase {
     public function setUp(): void {
         parent::setUp();
         $this->resetAfterTest();
+        set_config('allowedlist', 0, 'local_oer'); // Users are only blocked when they are listed.
         require_once(__DIR__ . '/helper/testcourse.php');
         global $CFG;
         // In Moodle 4.2 the namespace core_external was added to external_api.
@@ -290,6 +291,22 @@ final class get_file_test extends \advanced_testcase {
         $result = $class::clean_returnvalue($class::service_returns(), $class::service($course->id, $identifier));
         $this->assertSame($identifier, $result['file']['identifier']);
         $this->assertTrue($result['file']['writable']);
+    }
+
+    /**
+     * Test that the service cannot be used by teachers that are not on the list of allowed users.
+     *
+     * @return void
+     */
+    public function test_service_user_not_allowed(): void {
+        $this->setAdminUser();
+        $helper = new \local_oer\testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+        set_config('allowedlist', 1, 'local_oer');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('nopermissions', 'error', get_string('oer_link', 'local_oer')));
+        \local_oer\services\get_file::service($course->id, $helper->get_identifier_of_first_found_file($course));
     }
 
     /**

@@ -35,6 +35,25 @@ use local_oer\userlist\userlist;
  */
 final class userlist_test extends \advanced_testcase {
     /**
+     * Test that only allowed users can pass the check.
+     *
+     * @return void
+     */
+    public function test_require_allowed(): void {
+        $this->resetAfterTest();
+        set_config('allowedlist', 1, 'local_oer');
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->get_plugin_generator('local_oer')->create_listed_user(['userid' => $user->id]);
+        $this->setUser($user);
+        userlist::require_allowed();
+
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('nopermissions', 'error', get_string('oer_link', 'local_oer')));
+        userlist::require_allowed();
+    }
+
+    /**
      * Test if a user is allowed to use oer or not.
      *
      * @return void

@@ -109,6 +109,7 @@ function local_oer_output_fragment_formdata(array $args): string {
     $formtype = clean_param($args['formtype'], PARAM_ALPHA);
     $context = context_course::instance($courseid);
     require_capability('local/oer:edititems', $context);
+    \local_oer\userlist\userlist::require_allowed();
     $fromform = [];
 
     switch ($formtype) {
@@ -221,6 +222,8 @@ function local_oer_output_fragment_formdata(array $args): string {
  * @return string
  */
 function local_oer_output_fragment_personform(array $args): string {
+    require_capability('local/oer:edititems', $args['context']);
+    \local_oer\userlist\userlist::require_allowed();
     $form = new \local_oer\forms\person_form(null, $args);
     return $form->render();
 }

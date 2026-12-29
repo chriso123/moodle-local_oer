@@ -32,6 +32,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir . "/externallib.php");
 
 use local_oer\filelist;
+use local_oer\userlist\userlist;
 
 /**
  * Class get_file
@@ -89,6 +90,7 @@ class get_file extends \external_api {
         $context = \context_course::instance($courseid);
         self::validate_context($context);
         require_capability('local/oer:viewitems', $context);
+        userlist::require_allowed();
 
         if (empty($contenthash)) {
             throw new \moodle_exception('Contenthash cannot be empty for single file aquirement.');

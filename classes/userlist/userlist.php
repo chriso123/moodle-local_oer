@@ -54,6 +54,20 @@ class userlist {
     }
 
     /**
+     * Stop the request if the current user is not allowed to use the oer plugin.
+     *
+     * @return void
+     * @throws \dml_exception
+     * @throws \moodle_exception
+     */
+    public static function require_allowed(): void {
+        global $USER;
+        if (!self::user_is_allowed($USER->id)) {
+            throw new \moodle_exception('nopermissions', 'error', '', get_string('oer_link', 'local_oer'));
+        }
+    }
+
+    /**
      * List of creators
      *
      * @return array

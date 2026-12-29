@@ -54,7 +54,7 @@ if ($allowed) {
     $PAGE->requires->js_call_amd('local_oer/main-lazy', 'init', ['courseid' => $courseid]);
 }
 
-if (optional_param('download_zip', false, PARAM_BOOL)) {
+if ($allowed && optional_param('download_zip', false, PARAM_BOOL)) {
     $zipper = new \local_oer\zipper();
     $zipper->download_zip_file($courseid);
 }

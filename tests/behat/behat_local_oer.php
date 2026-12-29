@@ -88,6 +88,7 @@ class behat_local_oer extends behat_base {
      * Recognised page names are:
      * | type            | name meaning | description                  |
      * | local_oer > main page | OER Main page  | An overview page where teachers can see all oer elements of course |
+     * | local_oer > zip download | OER ZIP download  | Download of all released files of the course |
      *
      * @param string $type identifies type of page. Example: when the page is "local_oer > main page", type will be "main page"
      * @param string $identifier used to gather additional information needed for the page url, like courseid.
@@ -99,6 +100,9 @@ class behat_local_oer extends behat_base {
             case 'main page':
                 $courseid = $this->get_course_id($identifier);
                 return new moodle_url('/local/oer/views/main.php', ['id' => $courseid]);
+            case 'zip download':
+                $courseid = $this->get_course_id($identifier);
+                return new moodle_url('/local/oer/views/main.php', ['id' => $courseid, 'download_zip' => 1]);
             default:
                 throw new Exception("Unrecognised page type '{$type}'");
         }

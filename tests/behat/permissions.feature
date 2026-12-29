@@ -39,6 +39,8 @@ Feature: Access to the OER plugin is restricted
     When I am on the "Course 1" "local_oer > main page" page logged in as "teacher2"
     Then I should see "Please contact the OER team"
     And I should not see "Next release of files"
+    And I am on the "Course 1" "local_oer > zip download" page
+    And I should see "Please contact the OER team"
 
   Scenario: The list can be used to block users instead
     Given the following config values are set as admin:

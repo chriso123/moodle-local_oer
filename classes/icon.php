@@ -65,6 +65,7 @@ class icon {
      * 2023-11-20 Update:
      * Remove thumbnail option and rename function.
      * Add fallback to text/plain if no mimetype is given.
+     * Mimetypes not known by Moodle use the unknown icon.
      *
      * @param string $mimetype
      * @param \core_renderer $renderer
@@ -73,7 +74,7 @@ class icon {
      */
     public static function select_file_icon(string $mimetype, \core_renderer $renderer, array $icons) {
         $mimetype = empty($mimetype) ? 'text/plain' : $mimetype;
-        $fullicon = $renderer->pix_icon('f/' . $icons[$mimetype], '');
+        $fullicon = $renderer->pix_icon('f/' . ($icons[$mimetype] ?? 'unknown'), '');
         $iconpart = explode('src="', $fullicon);
         $iconurl = explode('"', $iconpart[1]);
         $icon = $iconurl[0];

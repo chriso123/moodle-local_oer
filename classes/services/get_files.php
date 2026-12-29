@@ -87,8 +87,12 @@ class get_files extends \external_api {
      * @throws \moodle_exception
      */
     public static function service(int $courseid) {
-        [$files, $origin] = filelist::get_simple_filelist($courseid);
+        ['courseid' => $courseid] = self::validate_parameters(self::service_parameters(), ['courseid' => $courseid]);
         $context = \context_course::instance($courseid);
+        self::validate_context($context);
+        require_capability('local/oer:viewitems', $context);
+
+        [$files, $origin] = filelist::get_simple_filelist($courseid);
         return [
                 'courseid' => $courseid,
                 'context' => $context->id,

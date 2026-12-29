@@ -80,11 +80,20 @@ class get_file extends \external_api {
      * @throws \moodle_exception
      */
     public static function service(int $courseid, string $contenthash) {
+        $params = self::validate_parameters(
+            self::service_parameters(),
+            ['courseid' => $courseid, 'identifier' => $contenthash]
+        );
+        $courseid = $params['courseid'];
+        $contenthash = $params['identifier'];
+        $context = \context_course::instance($courseid);
+        self::validate_context($context);
+        require_capability('local/oer:viewitems', $context);
+
         if (empty($contenthash)) {
             throw new \moodle_exception('Contenthash cannot be empty for single file aquirement.');
         }
         $file = filelist::get_simple_file($courseid, $contenthash);
-        $context = \context_course::instance($courseid);
         return [
                 'courseid' => $courseid,
                 'context' => $context->id,

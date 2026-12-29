@@ -29,6 +29,7 @@ import * as ModalEvents from 'core/modal_events';
 import * as Fragment from 'core/fragment';
 import * as Str from 'core/str';
 import Log from 'core/log';
+import Pending from 'core/pending';
 
 /**
  * Show the files in the browser.
@@ -122,6 +123,7 @@ const showFormModal = async (form, type, title, options) => {
 
 // eslint-disable-next-line space-before-function-paren
 const saveForm = async (modal, element, options, type, title) => {
+    const pendingPromise = new Pending('local_oer/output-lazy:saveForm');
     const {html, js} = await Templates.renderForPromise('local_oer/spinner', []);
     const node = document.querySelectorAll("[data-oerid='" + options.identifier + "']");
     Templates.replaceNodeContents(node, html, js);
@@ -140,20 +142,20 @@ const saveForm = async (modal, element, options, type, title) => {
             delete options.preference;
             if (options.identifier !== undefined) {
                 // The spinner has to be replaced, as the form can be cancelled.
-                replaceFileInfo(await Service.loadFile(options.identifier));
+                await replaceFileInfo(await Service.loadFile(options.identifier));
             }
-            showFormModal(formSubmit, type, title, options);
+            await showFormModal(formSubmit, type, title, options);
         } else if (type === 'FileinfoForm' || type === 'CourseToFileForm') {
-            replaceFileInfo(await Service.loadFile(options.identifier));
+            await replaceFileInfo(await Service.loadFile(options.identifier));
         } else if (type === 'PreferenceForm') {
-            prepareFiles(await Service.loadFiles(), true);
+            await prepareFiles(await Service.loadFiles(), true);
         }
         return;
-    }).catch(Log.error);
+    }).catch(Log.error).then(() => pendingPromise.resolve()).catch(Log.error);
 };
 
 const replaceFileInfo = (promises) => {
-    promises[0].then((response) => {
+    return promises[0].then((response) => {
         const filelist = document.getElementById("local-oer-overview-filelist").innerHTML;
         const output = JSON.parse(filelist);
         output.files.forEach((file, index) => {
@@ -162,8 +164,7 @@ const replaceFileInfo = (promises) => {
             }
         });
         document.getElementById("local-oer-overview-filelist").innerHTML = JSON.stringify(output);
-        showFiles(false, true);
-        return;
+        return showFiles(false, true);
     }).catch(Log.error);
 };
 
@@ -172,12 +173,12 @@ const replaceFileInfo = (promises) => {
  *
  * @param {object} promises
  * @param {boolean} init
+ * @return {Promise}
  */
 export const prepareFiles = (promises, init) => {
-    promises[0].then((response) => {
+    return promises[0].then((response) => {
         document.getElementById("local-oer-overview-filelist").innerHTML = JSON.stringify(response);
-        showFiles(init, true);
-        return;
+        return showFiles(init, true);
     }).catch(Log.error);
 };
 

@@ -26,6 +26,7 @@
 namespace local_oer;
 
 use local_oer\forms\coursetofile_form;
+use local_oer\forms\fileinfo_form;
 use local_oer\metadata\courseinfo;
 use local_oer\userlist\userlist;
 
@@ -340,6 +341,93 @@ final class lib_test extends \advanced_testcase {
         $record = $DB->get_record('local_oer_coursetofile', [], '*', MUST_EXIST);
         $this->assertSame('external1', $record->coursecode);
         $this->assertEquals(0, $record->state);
+    }
+
+    /**
+     * Prepare a second course, where the current user has no access, and store metadata for it.
+     *
+     * @return array [course, identifier]
+     */
+    private function prepare_other_course(): array {
+        global $DB, $USER;
+        $teacher = $USER;
+        $this->setAdminUser();
+        $helper = new testcourse();
+        $course = $this->getDataGenerator()->create_course();
+        $helper->generate_resource($course, $this->getDataGenerator(), 'other.pdf', null, 'Content of the other course');
+        $helper->sync_course_info($course->id);
+        $identifier = $helper->get_identifier_of_first_found_file($course);
+        $settings = fromform::fileinfoform_submit($course->id, $identifier, 'Other', 'Text', 1, 'cc-4.0', 'en', 1, [], 0, 0);
+        (new fileinfo_form(null, ['courseid' => $course->id, 'identifier' => $identifier]))->update_metadata($settings);
+        $DB->insert_record('local_oer_preference', (object) ['courseid' => $course->id, 'tags' => 'othertag']);
+        $this->setUser($teacher);
+        return [$course, $identifier];
+    }
+
+    /**
+     * Test that the forms are always stored for the requested course and element.
+     *
+     * @return void
+     */
+    public function test_output_fragment_formdata_uses_requested_course(): void {
+        global $DB;
+        [$course, $identifier] = $this->prepare_course();
+        [$other, $otheridentifier] = $this->prepare_other_course();
+        $tables = ['local_oer_courseinfo', 'local_oer_elements', 'local_oer_preference'];
+        $before = [];
+        foreach ($tables as $table) {
+            $before[$table] = $DB->get_records($table, ['courseid' => $other->id]);
+            $this->assertCount(1, $before[$table]);
+        }
+
+        $code = 'moodlecourse-' . $other->id;
+        $this->fragment($course->id, 'CourseinfoFormSave', ['settings' => [
+            'courseid' => $other->id,
+            'ignored_' . $code => 0,
+            'coursename_' . $code => 'Changed',
+            'coursename_edited_' . $code => 1,
+        ]]);
+
+        $preference = [
+            'courseid' => $other->id,
+            'context' => 1,
+            'license' => 'cc-4.0',
+            'storedperson' => '',
+            'storedtags' => 'changedtag',
+            'language' => 'nopref',
+            'resourcetype' => 'nopref',
+        ];
+        $this->fragment($course->id, 'PreferenceFormSave', ['settings' => $preference]);
+
+        $settings = fromform::fileinfoform_submit(
+            $other->id,
+            $otheridentifier,
+            'Changed',
+            'Text',
+            1,
+            'cc-4.0',
+            'en',
+            1,
+            [],
+            0,
+            0
+        );
+        $this->fragment($course->id, 'FileinfoFormSave', ['identifier' => $identifier, 'settings' => $settings]);
+
+        foreach ($tables as $table) {
+            $this->assertEquals($before[$table], $DB->get_records($table, ['courseid' => $other->id]), $table);
+        }
+        $this->assertSame('Changed', $DB->get_field('local_oer_elements', 'title', ['identifier' => $identifier]));
+        $this->assertSame('changedtag', $DB->get_field('local_oer_preference', 'tags', ['courseid' => $course->id]));
+
+        // A reset loads the preferences of the requested course.
+        $html = $this->fragment($course->id, 'FileinfoFormSave', [
+            'identifier' => $identifier,
+            'preference' => 'reset',
+            'settings' => $settings,
+        ]);
+        $this->assertStringContainsString('changedtag', $html);
+        $this->assertStringNotContainsString('othertag', $html);
     }
 
     /**

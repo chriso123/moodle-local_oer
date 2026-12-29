@@ -28,7 +28,7 @@ namespace local_oer;
 /**
  * Class message_test
  *
- * @coversDefaultClass \local_oer\message
+ * @covers \local_oer\message
  */
 final class message_test extends \advanced_testcase {
     /**
@@ -38,7 +38,6 @@ final class message_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_requirementschanged
      */
     public function test_send_requirements_changed(): void {
         $this->resetAfterTest();

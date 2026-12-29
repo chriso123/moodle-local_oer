@@ -36,7 +36,7 @@ require_once(__DIR__ . '/../../../tests/helper/fromform.php');
 /**
  * Class info_test
  *
- * @coversDefaultClass \oermod_resource\module
+ * @covers \oermod_resource\module
  */
 final class module_test extends \advanced_testcase {
     /**
@@ -66,12 +66,6 @@ final class module_test extends \advanced_testcase {
      * @return void
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::load_elements
-     * @covers ::set_element_to_release
-     * @covers ::writable_fields
-     * @covers ::supported_licences
-     * @covers ::supported_roles
-     * @covers ::write_to_source
      */
     public function test_load_elements(): void {
         $this->resetAfterTest();

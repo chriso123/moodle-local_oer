@@ -34,7 +34,7 @@ use local_oer\forms\coursetofile_form;
 /**
  * Class coursetofile_form_test
  *
- * @coversDefaultClass \local_oer\forms\coursetofile_form
+ * @covers \local_oer\forms\coursetofile_form
  */
 final class coursetofile_form_test extends \advanced_testcase {
     /**
@@ -108,8 +108,6 @@ final class coursetofile_form_test extends \advanced_testcase {
      * @throws \dml_exception
      * @throws \file_exception
      * @throws \stored_file_creation_exception
-     * @covers \local_oer\forms\coursetofile_form::validation
-     * @covers \local_oer\forms\coursetofile_form::definition
      */
     public function test_validation(): void {
         $result = $this->mform->validation([], []);
@@ -139,8 +137,6 @@ final class coursetofile_form_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers \local_oer\forms\coursetofile_form::store_overwrite_data
-     * @covers \local_oer\forms\coursetofile_form::definition
      */
     public function test_store_overwrite_data(): void {
         global $DB;

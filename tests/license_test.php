@@ -31,7 +31,7 @@ use local_oer\plugininfo\oermod;
 /**
  * Class license_test
  *
- * @coversDefaultClass \local_oer\helper\license
+ * @covers \local_oer\helper\license
  */
 final class license_test extends \advanced_testcase {
     /**
@@ -42,7 +42,6 @@ final class license_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\license::test_license_correct_for_upload
      */
     public function test_test_license_correct_for_upload(): void {
         $this->resetAfterTest();
@@ -64,7 +63,6 @@ final class license_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\license::get_license_fullname
      */
     public function test_get_license_fullname(): void {
         $this->resetAfterTest();
@@ -80,7 +78,6 @@ final class license_test extends \advanced_testcase {
      * As get_license_by_shortname is only a wrapper for a core method there is not much to test here.
      *
      * @return void
-     * @covers \local_oer\helper\license::get_license_by_shortname
      */
     public function test_get_license_by_shortname(): void {
         $this->resetAfterTest();
@@ -93,7 +90,6 @@ final class license_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\license::get_licenses_select_data
      */
     public function test_get_license_select_data(): void {
         $this->resetAfterTest();

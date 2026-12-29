@@ -30,7 +30,7 @@ use local_oer\modules\information;
 /**
  * Test information class
  *
- * @coversDefaultClass \local_oer\modules\information
+ * @covers \local_oer\modules\information
  */
 final class information_test extends \advanced_testcase {
     /**
@@ -46,9 +46,6 @@ final class information_test extends \advanced_testcase {
     /**
      * Test the set and get area method.
      *
-     * @covers ::set_area
-     * @covers ::get_area
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -61,9 +58,6 @@ final class information_test extends \advanced_testcase {
     /**
      * Test set and get name method.
      *
-     * @covers ::set_name
-     * @covers ::get_name
-     *
      * @return void
      */
     public function test_set_get_name(): void {
@@ -74,10 +68,6 @@ final class information_test extends \advanced_testcase {
 
     /**
      * Test set and get url, and has url method.
-     *
-     * @covers ::set_url
-     * @covers ::get_url
-     * @covers ::get_hasurl
      *
      * @return void
      * @throws \invalid_parameter_exception
@@ -97,9 +87,6 @@ final class information_test extends \advanced_testcase {
 
     /**
      * Test get id method.
-     *
-     * @covers ::set_id
-     * @covers ::get_id
      *
      * @return void
      * @throws \coding_exception

@@ -35,7 +35,7 @@ use local_oer\metadata\courseinfo;
 /**
  * Class courseinfo_form_test
  *
- * @coversDefaultClass \local_oer\forms\courseinfo_form
+ * @covers \local_oer\forms\courseinfo_form
  */
 final class courseinfo_form_test extends \advanced_testcase {
     /**
@@ -46,10 +46,6 @@ final class courseinfo_form_test extends \advanced_testcase {
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
-     * @covers \local_oer\forms\courseinfo_form::validation
-     * @covers \local_oer\forms\courseinfo_form::definition
-     * @covers \local_oer\forms\courseinfo_form::form_default_element
-     * @covers \local_oer\forms\courseinfo_form::parse_identifier
      */
     public function test_validation(): void {
         $this->resetAfterTest();
@@ -221,8 +217,6 @@ final class courseinfo_form_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers \local_oer\forms\courseinfo_form::update_metadata
-     * @covers \local_oer\forms\courseinfo_form::overwrite_disabled
      */
     public function test_update_metadata(): void {
         $this->resetAfterTest();

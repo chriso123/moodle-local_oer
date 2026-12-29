@@ -33,16 +33,11 @@ require_once(__DIR__ . '/../helper/testdummy.php');
 /**
  * Test for the releasedata data structure.
  *
- * @coversDefaultClass \local_oer\release\releasedata
+ * @covers \local_oer\release\releasedata
  */
 final class releasedata_test extends \advanced_testcase {
     /**
      * Test if metadata contains all fields after release.
-     *
-     * @covers ::__construct
-     * @covers ::get_array
-     * @covers ::prepare_license
-     * @covers ::prepare_classification_fields
      *
      * @return void
      * @throws \coding_exception

@@ -35,7 +35,7 @@ require_once(__DIR__ . '/helper/testcourse.php');
 /**
  * Class snapshot_test
  *
- * @coversDefaultClass \local_oer\snapshot
+ * @covers \local_oer\snapshot
  */
 final class snapshot_test extends \advanced_testcase {
     /**
@@ -56,8 +56,6 @@ final class snapshot_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::get_latest_course_snapshot
-     * @covers ::__construct
      */
     public function test_get_latest_course_snapshot(): void {
         $helper = new testcourse();
@@ -78,9 +76,6 @@ final class snapshot_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::create_snapshot_of_course_files
-     * @covers ::create_file_snapshot
-     * @covers ::add_type_data
      */
     public function test_create_snapshot_of_course_files(): void {
         global $DB;
@@ -114,7 +109,6 @@ final class snapshot_test extends \advanced_testcase {
      * TODO: define test steps.
      *
      * @return void
-     * @covers ::create_file_snapshot
      */
     public function test_create_file_snapshot(): void {
         $this->resetAfterTest();
@@ -131,7 +125,6 @@ final class snapshot_test extends \advanced_testcase {
      *
      * @return void
      * @throws \ReflectionException
-     * @covers ::add_external_metadata
      */
     public function test_add_external_metadata(): void {
         $this->resetAfterTest();
@@ -150,7 +143,6 @@ final class snapshot_test extends \advanced_testcase {
      * @return void
      * @throws \ReflectionException
      * @throws \dml_exception
-     * @covers ::get_active_courseinfo_metadata
      */
     public function test_get_active_courseinfo_metadata(): void {
         $this->resetAfterTest();
@@ -191,8 +183,6 @@ final class snapshot_test extends \advanced_testcase {
      * - Setting disabled, nothing changes.
      * - File enables/disables courseinfo from editor course.
      * - File enables additional courseinfo from other course where file is used.
-     *
-     * @covers ::get_overwritten_courseinfo_metadata
      *
      * @return void
      * @throws \Random\RandomException
@@ -273,9 +263,6 @@ final class snapshot_test extends \advanced_testcase {
     /**
      * Simple test for a simple function.
      * Check if the return array has all set fields.
-     *
-     * @covers ::extract_courseinfo_metadata
-     * @covers ::add_customfields_to_snapshot
      *
      * @return void
      * @throws \ReflectionException

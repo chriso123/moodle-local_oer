@@ -30,7 +30,7 @@ use local_oer\helper\formhelper;
 /**
  * Class formhelper_test
  *
- * @coversDefaultClass \local_oer\helper\formhelper
+ * @covers \local_oer\helper\formhelper
  */
 final class formhelper_test extends \advanced_testcase {
     /**
@@ -38,7 +38,6 @@ final class formhelper_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\formhelper::add_no_preference_value
      */
     public function test_add_no_preference_value(): void {
         $this->resetAfterTest();
@@ -54,7 +53,6 @@ final class formhelper_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\formhelper::lom_context_list
      */
     public function test_lom_context_list(): void {
         $this->resetAfterTest();
@@ -85,7 +83,6 @@ final class formhelper_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\formhelper::lom_resource_types
      */
     public function test_lom_resource_types(): void {
         $this->resetAfterTest();
@@ -109,7 +106,6 @@ final class formhelper_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\formhelper::lom_role_types
      */
     public function test_lom_roles_types(): void {
         $this->resetAfterTest();
@@ -138,7 +134,6 @@ final class formhelper_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers \local_oer\helper\formhelper::language_select_data
      */
     public function test_language_select_data(): void {
         $this->resetAfterTest();

@@ -43,7 +43,8 @@ use local_oer\plugininfo\oermod;
  *
  * Requires oermod_resource to be installed.
  *
- * @coversDefaultClass \local_oer\plugininfo\oermod
+ * @covers \local_oer\plugininfo\oermod
+ * @covers \local_oer\plugininfo\plugininfo
  */
 final class oermod_test extends \advanced_testcase {
     /**
@@ -58,8 +59,6 @@ final class oermod_test extends \advanced_testcase {
 
     /**
      * Test get enabled plugins function.
-     *
-     * @covers \local_oer\plugininfo\plugininfo::get_enabled_plugins
      *
      * @return void
      * @throws \coding_exception
@@ -77,8 +76,6 @@ final class oermod_test extends \advanced_testcase {
     /**
      * Test plugin is enabled method.
      *
-     * @covers \local_oer\plugininfo\plugininfo::plugin_is_enabled
-     *
      * @return void
      * @throws \dml_exception
      */
@@ -93,8 +90,6 @@ final class oermod_test extends \advanced_testcase {
     /**
      * Test get all plugins method.
      *
-     * @covers \local_oer\plugininfo\plugininfo::get_all_plugins
-     *
      * @return void
      */
     public function test_get_all_plugins(): void {
@@ -107,8 +102,6 @@ final class oermod_test extends \advanced_testcase {
     /**
      * Test is uninstall allowed method.
      *
-     * @covers \local_oer\plugininfo\plugininfo::is_uninstall_allowed
-     *
      * @return void
      */
     public function test_is_uninstall_allowed(): void {
@@ -118,8 +111,6 @@ final class oermod_test extends \advanced_testcase {
 
     /**
      * Test get manage url.
-     *
-     * @covers \local_oer\plugininfo\plugininfo::get_manage_url
      *
      * @return void
      * @throws \moodle_exception
@@ -135,8 +126,6 @@ final class oermod_test extends \advanced_testcase {
     /**
      * Test get settings section name method.
      *
-     * @covers \local_oer\plugininfo\plugininfo::get_settings_section_name
-     *
      * @return void
      */
     public function test_get_settings_section_name(): void {
@@ -149,8 +138,6 @@ final class oermod_test extends \advanced_testcase {
      * Test load settings.
      *
      * As the sub plugins do not have a settings.php yet the method will just return. So the result is null.
-     *
-     * @covers \local_oer\plugininfo\plugininfo::load_settings
      *
      * @return void
      * @throws \coding_exception
@@ -197,8 +184,6 @@ final class oermod_test extends \advanced_testcase {
     /**
      * Test load elements function.
      *
-     * @covers ::load_elements
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -212,8 +197,6 @@ final class oermod_test extends \advanced_testcase {
 
     /**
      * Test write external metadata.
-     *
-     * @covers ::write_external_metadata
      *
      * @return void
      * @throws \coding_exception
@@ -247,8 +230,6 @@ final class oermod_test extends \advanced_testcase {
     /**
      * Test set element to release.
      *
-     * @covers ::set_element_to_release
-     *
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -265,9 +246,6 @@ final class oermod_test extends \advanced_testcase {
     /**
      * Test get writable fields method.
      *
-     * @covers ::get_writable_fields
-     * @covers ::get_module
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -280,8 +258,6 @@ final class oermod_test extends \advanced_testcase {
 
     /**
      * Test get supported licences.
-     *
-     * @covers ::get_supported_licences
      *
      * @return void
      * @throws \coding_exception
@@ -310,8 +286,6 @@ final class oermod_test extends \advanced_testcase {
 
     /**
      * Test get supported roles.
-     *
-     * @covers ::get_supported_roles
      *
      * @return void
      * @throws \coding_exception

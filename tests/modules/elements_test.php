@@ -31,7 +31,7 @@ use local_oer\modules\elements;
 /**
  * Test elements class
  *
- * @coversDefaultClass \local_oer\modules\elements
+ * @covers \local_oer\modules\elements
  */
 final class elements_test extends \advanced_testcase {
     /**
@@ -77,9 +77,6 @@ final class elements_test extends \advanced_testcase {
     /**
      * Test adding of elements.
      *
-     * @covers ::add_element
-     * @covers ::validate_required_fields
-     *
      * @return void
      * @throws \coding_exception
      * @throws \invalid_parameter_exception
@@ -101,8 +98,6 @@ final class elements_test extends \advanced_testcase {
 
     /**
      * Test remove element from list.
-     *
-     * @covers ::remove_element
      *
      * @return void
      * @throws \coding_exception
@@ -135,8 +130,6 @@ final class elements_test extends \advanced_testcase {
 
     /**
      * Test merging of two element lists.
-     *
-     * @covers ::merge_elements
      *
      * @return void
      * @throws \coding_exception
@@ -184,8 +177,6 @@ final class elements_test extends \advanced_testcase {
     /**
      * Test finding an element.
      *
-     * @covers ::find_element
-     *
      * @return void
      * @throws \coding_exception
      * @throws \invalid_parameter_exception
@@ -202,8 +193,6 @@ final class elements_test extends \advanced_testcase {
     /**
      * Test find element unknown property exception.
      *
-     * @covers ::find_element
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -216,8 +205,6 @@ final class elements_test extends \advanced_testcase {
 
     /**
      * Test getting an element by key.
-     *
-     * @covers ::get_element_by_key
      *
      * @return void
      * @throws \coding_exception
@@ -235,8 +222,6 @@ final class elements_test extends \advanced_testcase {
     /**
      * Test current method.
      *
-     * @covers ::current
-     *
      * @return void
      * @throws \coding_exception
      * @throws \invalid_parameter_exception
@@ -252,9 +237,6 @@ final class elements_test extends \advanced_testcase {
 
     /**
      * Test next and key method.
-     *
-     * @covers ::next
-     * @covers ::key
      *
      * @return void
      * @throws \coding_exception
@@ -272,8 +254,6 @@ final class elements_test extends \advanced_testcase {
     /**
      * Test valid method.
      *
-     * @covers ::valid
-     *
      * @return void
      * @throws \coding_exception
      * @throws \invalid_parameter_exception
@@ -288,8 +268,6 @@ final class elements_test extends \advanced_testcase {
 
     /**
      * Test rewind method.
-     *
-     * @covers ::rewind
      *
      * @return void
      * @throws \coding_exception
@@ -308,8 +286,6 @@ final class elements_test extends \advanced_testcase {
 
     /**
      * Test count method.
-     *
-     * @covers ::count
      *
      * @return void
      * @throws \coding_exception

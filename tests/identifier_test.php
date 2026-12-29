@@ -28,13 +28,12 @@ namespace local_oer;
 /**
  * Test identifier class.
  *
- * @coversDefaultClass \local_oer\identifier
+ * @covers \local_oer\identifier
  */
 final class identifier_test extends \advanced_testcase {
     /**
      * Test validate.
      *
-     * @covers ::validate
      * @return void
      * @throws \coding_exception
      */
@@ -69,7 +68,6 @@ final class identifier_test extends \advanced_testcase {
     /**
      * Test strict_validate.
      *
-     * @covers ::strict_validate
      * @return void
      * @throws \coding_exception
      */
@@ -86,7 +84,6 @@ final class identifier_test extends \advanced_testcase {
     /**
      * Test compose.
      *
-     * @covers ::compose
      * @return void
      * @throws \coding_exception
      */
@@ -110,7 +107,6 @@ final class identifier_test extends \advanced_testcase {
     /**
      * Test decompose
      *
-     * @covers ::decompose
      * @return void
      * @throws \coding_exception
      */

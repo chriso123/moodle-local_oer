@@ -36,7 +36,8 @@ require_once(__DIR__ . '/../helper/testcourse.php');
 /**
  * Class release_testcase
  *
- * @coversDefaultClass \local_oer\release
+ * @covers \local_oer\release
+ * @covers \local_oer\release\releasedata
  */
 final class release_test extends \advanced_testcase {
     /**
@@ -215,8 +216,6 @@ final class release_test extends \advanced_testcase {
     /**
      * Test the function get latest releases.
      *
-     * @covers ::get_latest_releases
-     *
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -250,8 +249,6 @@ final class release_test extends \advanced_testcase {
     /**
      * Test latest release with application profile v1.0.0.
      *
-     * @covers ::get_latest_releases
-     *
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -280,9 +277,6 @@ final class release_test extends \advanced_testcase {
     /**
      * Test the history function for a single element.
      *
-     * @covers ::get_release_history_of_identifier
-     * @covers ::metadata_by_type
-     *
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -301,9 +295,6 @@ final class release_test extends \advanced_testcase {
 
     /**
      * Test if all elements of the same release are loaded.
-     *
-     * @covers ::get_releases_with_number
-     * @covers ::metadata_by_type
      *
      * @return void
      * @throws \coding_exception
@@ -335,8 +326,6 @@ final class release_test extends \advanced_testcase {
     /**
      * Test if the list of releases is build correctly.
      *
-     * @covers ::get_releasenumber_and_date_of_releases
-     *
      * @return void
      * @throws \dml_exception
      */
@@ -363,7 +352,6 @@ final class release_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::get_released_files_for_course
      */
     public function test_get_released_files(): void {
 
@@ -408,7 +396,6 @@ final class release_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::get_file_release_metadata_json
      */
     public function test_get_file_release_metadata_json(): void {
 
@@ -725,8 +712,6 @@ final class release_test extends \advanced_testcase {
      * additional classification plugins.
      *
      * To test if the data of any classification plugin is processed correctly, the subplugin has to implement a test for it.
-     *
-     * @covers \local_oer\release\releasedata::prepare_classification_fields
      *
      * @return void
      * @throws \ReflectionException

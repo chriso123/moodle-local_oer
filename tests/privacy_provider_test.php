@@ -37,14 +37,13 @@ use local_oer\userlist\userlist;
 /**
  * Privacy test for the local_oer plugin
  *
- * @coversDefaultClass \local_oer\privacy\provider
+ * @covers \local_oer\privacy\provider
  */
 final class privacy_provider_test extends provider_testcase {
     /**
      * Test get metadata function.
      *
      * @return void
-     * @covers ::get_metadata
      */
     public function test_get_metadata(): void {
         $this->resetAfterTest();
@@ -99,7 +98,6 @@ final class privacy_provider_test extends provider_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::get_contexts_for_userid
      */
     public function test_get_contexts_for_userid(): void {
         $this->resetAfterTest();
@@ -120,7 +118,6 @@ final class privacy_provider_test extends provider_testcase {
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
-     * @covers ::export_user_data
      */
     public function test_export_user_data(): void {
         $this->resetAfterTest();
@@ -151,9 +148,6 @@ final class privacy_provider_test extends provider_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::delete_data_for_all_users_in_context
-     * @covers ::change_userid_to_adminid
-     * @covers ::update_userid_to_adminid
      */
     public function test_delete_data_for_all_users_in_context(): void {
         $this->resetAfterTest();
@@ -191,9 +185,6 @@ final class privacy_provider_test extends provider_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::delete_data_for_user
-     * @covers ::change_userid_to_adminid
-     * @covers ::update_userid_to_adminid
      */
     public function test_delete_data_for_user(): void {
         $this->resetAfterTest();
@@ -234,7 +225,6 @@ final class privacy_provider_test extends provider_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::get_users_in_context
      */
     public function test_get_users_in_context(): void {
         $this->resetAfterTest();
@@ -269,10 +259,6 @@ final class privacy_provider_test extends provider_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::delete_data_for_users
-     * @covers ::delete_user_data
-     * @covers ::change_userid_to_adminid
-     * @covers ::update_userid_to_adminid
      */
     public function test_delete_data_for_users(): void {
         $this->resetAfterTest();

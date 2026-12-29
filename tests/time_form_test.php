@@ -31,7 +31,7 @@ use local_oer\time\time_settings;
 /**
  * Class time_form_test
  *
- * @coversDefaultClass \local_oer\time\time_form
+ * @covers \local_oer\time\time_form
  */
 final class time_form_test extends \advanced_testcase {
     /**
@@ -39,8 +39,6 @@ final class time_form_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers ::validation
-     * @covers ::definition
      */
     public function test_validation(): void {
         $this->resetAfterTest();

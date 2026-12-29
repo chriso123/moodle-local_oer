@@ -31,7 +31,7 @@ use local_oer\metadata\courseinfo_sync;
 /**
  * Class coursecustomfield_test
  *
- * @coversDefaultClass \local_oer\metadata\coursecustomfield
+ * @covers \local_oer\metadata\coursecustomfield
  */
 final class coursecustomfield_test extends \advanced_testcase {
     /**
@@ -193,7 +193,6 @@ final class coursecustomfield_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::get_course_customfields_with_applied_config
      */
     public function test_get_course_customfields_with_applied_config(): void {
         $courseid = $this->data['course1']->id;
@@ -314,7 +313,6 @@ final class coursecustomfield_test extends \advanced_testcase {
      *
      * @return void
      * @throws \Exception
-     * @covers ::get_course_customfields
      */
     public function test_get_course_customfields(): void {
         $data = $this->data;
@@ -386,7 +384,6 @@ final class coursecustomfield_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::load_course_customfields_from_oer
      */
     public function test_load_course_customfields_from_oer(): void {
         $data = $this->data;
@@ -464,7 +461,6 @@ final class coursecustomfield_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::get_customfields_for_snapshot
      */
     public function test_get_customfields_for_snapshot(): void {
         $data = $this->data;
@@ -519,7 +515,6 @@ final class coursecustomfield_test extends \advanced_testcase {
      * Test to get string value of select field data.
      *
      * @return void
-     * @covers ::get_text_of_select_field
      */
     public function test_get_text_of_select_field(): void {
         $selectdata = "A\r\nB\r\nC\r\nD\r\nE";

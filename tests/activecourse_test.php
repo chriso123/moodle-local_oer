@@ -30,7 +30,7 @@ use local_oer\helper\activecourse;
 /**
  * Class activecoruse_test
  *
- * @coversDefaultClass \local_oer\helper\activecourse
+ * @covers \local_oer\helper\activecourse
  */
 final class activecourse_test extends \advanced_testcase {
     /**
@@ -155,7 +155,6 @@ final class activecourse_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers \local_oer\helper\activecourse::get_list_of_courses
      */
     public function test_get_list_of_courses(): void {
         $filecourselist = activecourse::get_list_of_courses();

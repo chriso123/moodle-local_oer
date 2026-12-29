@@ -29,7 +29,7 @@ use local_oer\userlist\userlist;
 /**
  * Class release_reminder_test
  *
- * @coversDefaultClass \local_oer\release_reminder
+ * @covers \local_oer\release_reminder
  */
 final class release_reminder_test extends \advanced_testcase {
     /**
@@ -62,7 +62,6 @@ final class release_reminder_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_if_due
      */
     public function test_send_if_due_to_allowed_users(): void {
         $user = $this->getDataGenerator()->create_user(['firstname' => 'Ada', 'lastname' => 'Lovelace']);
@@ -99,7 +98,6 @@ final class release_reminder_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_if_due
      */
     public function test_send_if_due_with_disallowance_list(): void {
         $courseid = $this->create_release_elements(2);
@@ -125,7 +123,6 @@ final class release_reminder_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_if_due
      */
     public function test_send_if_due_formats_subject_and_body_with_forced_language(): void {
         if (!in_array('multilang2', array_keys(\core_component::get_plugin_list('filter')))) {
@@ -177,7 +174,6 @@ final class release_reminder_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_if_due
      */
     public function test_send_if_due_sends_one_email_per_allowed_user(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -208,7 +204,6 @@ final class release_reminder_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_if_due
      */
     public function test_send_if_due_does_not_require_course_files_for_allowed_users(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -231,7 +226,6 @@ final class release_reminder_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_if_due
      */
     public function test_send_if_due_waits_until_send_time(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -253,7 +247,6 @@ final class release_reminder_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::send_if_due
      */
     public function test_send_if_due_does_not_set_lastsent_without_emails(): void {
         set_config('allowedlist', 1, 'local_oer');

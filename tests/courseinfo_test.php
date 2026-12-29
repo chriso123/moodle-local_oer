@@ -30,7 +30,7 @@ use local_oer\metadata\courseinfo;
 /**
  * Class courseinfo_test
  *
- * @coversDefaultClass \local_oer\metadata\courseinfo
+ * @covers \local_oer\metadata\courseinfo
  */
 final class courseinfo_test extends \advanced_testcase {
     /**
@@ -57,7 +57,6 @@ final class courseinfo_test extends \advanced_testcase {
      * if the method has been extended but the unit tests need to be updated.
      *
      * @return void
-     * @covers ::get_default_metadata_object
      */
     public function test_get_default_metadata_object(): void {
         $metadata = courseinfo::get_default_metadata_object($this->courseid);
@@ -125,7 +124,6 @@ final class courseinfo_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::load_metadata_from_database
      */
     public function test_load_metadata_from_database(): void {
         $courseinfo = new courseinfo();
@@ -160,7 +158,6 @@ final class courseinfo_test extends \advanced_testcase {
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
-     * @covers ::generate_metadata
      */
     public function test_generate_metadata(): void {
         $customcat1 = $this->getDataGenerator()->create_custom_field_category(['name' => 'unittest category 1']);
@@ -231,8 +228,6 @@ final class courseinfo_test extends \advanced_testcase {
 
     /**
      * Test the html to text function.
-     *
-     * @covers ::simple_html_to_text_reduction
      *
      * @return void
      * @throws \Exception

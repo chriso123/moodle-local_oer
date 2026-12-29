@@ -36,7 +36,7 @@ use local_oer\metadata\courseinfo;
 /**
  * Class preference_form_test
  *
- * @coversDefaultClass \local_oer\forms\preference_form
+ * @covers \local_oer\forms\preference_form
  */
 final class preference_form_test extends \advanced_testcase {
     /**
@@ -46,8 +46,6 @@ final class preference_form_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers ::validation
-     * @covers ::definition
      */
     public function test_validation(): void {
         $this->resetAfterTest();
@@ -85,8 +83,6 @@ final class preference_form_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::update_metadata
-     * @covers ::add_values_from_form
      */
     public function test_update_metadata(): void {
         $this->resetAfterTest();

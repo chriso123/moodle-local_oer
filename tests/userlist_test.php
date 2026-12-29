@@ -31,7 +31,7 @@ use local_oer\userlist\userlist;
 /**
  * Class userlist_test
  *
- * @coversDefaultClass \local_oer\userlist\userlist
+ * @covers \local_oer\userlist\userlist
  */
 final class userlist_test extends \advanced_testcase {
     /**
@@ -39,7 +39,6 @@ final class userlist_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers \local_oer\userlist\userlist::user_is_allowed
      */
     public function test_user_is_allowed(): void {
         $this->resetAfterTest();
@@ -87,7 +86,6 @@ final class userlist_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers \local_oer\userlist\userlist::creators_list
      */
     public function test_creators_list(): void {
         $this->resetAfterTest();

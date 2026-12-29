@@ -28,7 +28,7 @@ namespace local_oer;
 /**
  * Class logger_test
  *
- * @coversDefaultClass \local_oer\logger
+ * @covers \local_oer\logger
  */
 final class logger_test extends \advanced_testcase {
     /**
@@ -36,7 +36,6 @@ final class logger_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::add
      */
     public function test_add(): void {
         $this->resetAfterTest();
@@ -57,7 +56,6 @@ final class logger_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::get_logs
      */
     public function test_get_logs(): void {
         $this->resetAfterTest();

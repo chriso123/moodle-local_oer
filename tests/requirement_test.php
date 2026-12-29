@@ -36,13 +36,12 @@ require_once(__DIR__ . '/helper/testcourse.php');
 /**
  * Class requirement_test
  *
- * @coversDefaultClass \local_oer\helper\requirements
+ * @covers \local_oer\helper\requirements
  */
 final class requirement_test extends \advanced_testcase {
     /**
      * Test different combinations on the method which decides if a file is ready for release.
      *
-     * @covers ::metadata_fulfills_all_requirements
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -224,7 +223,6 @@ final class requirement_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::reset_releasestate_if_necessary
      */
     public function test_local_oer_reset_releasestate_if_necessary(): void {
         $this->resetAfterTest();

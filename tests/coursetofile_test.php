@@ -36,7 +36,7 @@ require_once(__DIR__ . '/helper/testcourse.php');
 /**
  * Class coursetofile_test
  *
- * @coversDefaultClass \local_oer\metadata\coursetofile
+ * @covers \local_oer\metadata\coursetofile
  */
 final class coursetofile_test extends \advanced_testcase {
     /**
@@ -47,7 +47,6 @@ final class coursetofile_test extends \advanced_testcase {
      * @throws \dml_exception
      * @throws \file_exception
      * @throws \stored_file_creation_exception
-     * @covers \local_oer\metadata\coursetofile::get_courses_metadata_for_file
      */
     public function test_get_courses_metadata_for_file_exception(): void {
         $this->resetAfterTest();
@@ -72,7 +71,6 @@ final class coursetofile_test extends \advanced_testcase {
      * @throws \dml_exception
      * @throws \file_exception
      * @throws \stored_file_creation_exception
-     * @covers \local_oer\metadata\coursetofile::get_courses_metadata_for_file
      */
     public function test_get_courses_metadata_for_file(): void {
         $this->resetAfterTest();

@@ -30,7 +30,7 @@ use local_oer\metadata\courseinfo_sync;
 /**
  * Class courseinfo_sync_test
  *
- * @coversDefaultClass \local_oer\metadata\courseinfo_sync
+ * @covers \local_oer\metadata\courseinfo_sync
  */
 final class courseinfo_sync_test extends \advanced_testcase {
     /**
@@ -76,8 +76,6 @@ final class courseinfo_sync_test extends \advanced_testcase {
      * @return void
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers \local_oer\metadata\courseinfo_sync::sync_course
-     * @covers \local_oer\metadata\courseinfo_sync::compare_course
      */
     public function test_sync_course(): void {
         $this->resetAfterTest();
@@ -162,7 +160,6 @@ final class courseinfo_sync_test extends \advanced_testcase {
      * Test customfield comparison function.
      *
      * @return void
-     * @covers \local_oer\metadata\courseinfo_sync::compare_customfields
      */
     public function test_compare_customfields(): void {
         $this->resetAfterTest();

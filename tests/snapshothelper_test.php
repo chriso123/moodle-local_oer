@@ -34,7 +34,7 @@ require_once(__DIR__ . '/helper/testcourse.php');
 /**
  * Class snapshothelper_test
  *
- * @coversDefaultClass \local_oer\helper\snapshothelper
+ * @covers \local_oer\helper\snapshothelper
  */
 final class snapshothelper_test extends \advanced_testcase {
     /**
@@ -57,7 +57,6 @@ final class snapshothelper_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers \local_oer\helper\snapshothelper::create_snapshots_of_all_active_courses
      */
     public function test_create_snapshots_of_all_active_courses(): void {
         global $DB;
@@ -142,7 +141,6 @@ final class snapshothelper_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers \local_oer\helper\snapshothelper::get_latest_snapshot_timestamp
      */
     public function test_get_latest_snapshot_timestamp(): void {
         global $DB;

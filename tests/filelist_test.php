@@ -28,7 +28,7 @@ namespace local_oer;
 /**
  * Class filelist_test
  *
- * @coversDefaultClass \local_oer\filelist
+ * @covers \local_oer\filelist
  */
 final class filelist_test extends \advanced_testcase {
     /**
@@ -61,7 +61,6 @@ final class filelist_test extends \advanced_testcase {
      * @return void
      * @throws \coding_exception
      * @throws \moodle_exception
-     * @covers ::get_course_files
      */
     public function test_get_course_files(): void {
         $files = filelist::get_course_files($this->data['course1']->id);
@@ -79,7 +78,6 @@ final class filelist_test extends \advanced_testcase {
      * @return void
      * @throws \coding_exception
      * @throws \moodle_exception
-     * @covers ::get_single_file
      */
     public function test_get_single_file(): void {
         $identifier = $this->data['helper']->get_identifier_of_first_found_file($this->data['course2']);
@@ -96,7 +94,6 @@ final class filelist_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::get_simple_filelist
      */
     public function test_get_simple_filelist(): void {
         [$files, $sections] = filelist::get_simple_filelist($this->data['course1']->id);
@@ -126,8 +123,6 @@ final class filelist_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::get_simple_file
-     * @covers ::get_simple_filelist
      */
     public function test_get_simple_file(): void {
         $identifier = $this->data['helper']->get_identifier_of_first_found_file($this->data['course1']);

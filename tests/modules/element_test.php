@@ -32,7 +32,7 @@ use local_oer\modules\person;
 /**
  * Test element class
  *
- * @coversDefaultClass \local_oer\modules\element
+ * @covers \local_oer\modules\element
  */
 final class element_test extends \advanced_testcase {
     /**
@@ -48,8 +48,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test element constructor.
      *
-     * @covers ::__construct
-     *
      * @return void
      */
     public function test_construct(): void {
@@ -61,9 +59,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test get type method and wrong type method.
-     *
-     * @covers ::get_type
-     * @covers ::wrong_type
      *
      * @return void
      * @throws \coding_exception
@@ -81,10 +76,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test set and get title and not empty.
      *
-     * @covers ::set_title
-     * @covers ::get_title
-     * @covers ::not_empty
-     *
      * @return void
      * @throws \coding_exception#
      */
@@ -100,9 +91,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test set and get identifier.
      *
-     * @covers ::set_identifier
-     * @covers ::get_identifier
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -115,9 +103,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test set and get license.
-     *
-     * @covers ::set_license
-     * @covers ::get_license
      *
      * @return void
      * @throws \coding_exception
@@ -132,9 +117,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test set and get origin.
-     *
-     * @covers ::set_origin
-     * @covers ::get_origin
      *
      * @return void
      * @throws \coding_exception
@@ -154,9 +136,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test set and get a source.
      *
-     * @covers ::set_source
-     * @covers ::get_source
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -170,9 +149,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test set and get filesize.
      *
-     * @covers ::set_filesize
-     * @covers ::get_filesize
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -184,9 +160,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test set and get mimetype.
-     *
-     * @covers ::set_mimetype
-     * @covers ::get_mimetype
      *
      * @return void
      * @throws \coding_exception
@@ -200,9 +173,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test set and get element state.
      *
-     * @covers ::set_elementstate
-     * @covers ::get_elementstate
-     *
      * @return void
      */
     public function test_set_get_elementstate(): void {
@@ -213,9 +183,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test set and get stored metadata
-     *
-     * @covers ::set_stored_metadata
-     * @covers ::get_stored_metadata
      *
      * @return void
      * @throws \coding_exception
@@ -238,8 +205,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test set stored metadata field.
      *
-     * @covers ::set_stored_metadata_field
-     *
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -251,11 +216,7 @@ final class element_test extends \advanced_testcase {
         $element->set_stored_metadata_field('abc', 123, false);
         $metadata = $element->get_stored_metadata();
         $this->assertCount($count + 1, (array) $element->get_stored_metadata(), 'New value added');
-        if (strpos(\PHPUnit\Runner\Version::id(), '9.5') === 0) { // For Moodle 4.1 - 4.3.
-            $this->assertObjectHasAttribute('abc', $metadata);
-        } else { // For Moodle 4.4+.
-            $this->assertObjectHasProperty('abc', $metadata);
-        }
+        $this->assertObjectHasProperty('abc', $metadata);
         $this->assertEquals(123, $metadata->abc);
         $this->assertEquals(0, $metadata->upload);
         $element->set_stored_metadata_field('upload', 1, true);
@@ -270,8 +231,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test if exception is thrown in set metadata field when metadata is null.
      *
-     * @covers ::set_stored_metadata_field
-     *
      * @return void
      * @throws \coding_exception
      * @throws \invalid_parameter_exception
@@ -285,8 +244,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test if exception is thrown when element member is tried to set in stored metadata.
-     *
-     * @covers ::set_stored_metadata_field
      *
      * @return void
      * @throws \coding_exception
@@ -324,8 +281,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test already stored
      *
-     * @covers ::already_stored
-     *
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -339,9 +294,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test add person and get people.
-     *
-     * @covers ::add_person
-     * @covers ::get_people
      *
      * @return void
      * @throws \coding_exception
@@ -363,9 +315,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test set stored file and get stored files.
-     *
-     * @covers ::set_storedfile
-     * @covers ::get_storedfiles
      *
      * @return void
      * @throws \dml_exception
@@ -393,8 +342,6 @@ final class element_test extends \advanced_testcase {
     /**
      * Test get subplugin.
      *
-     * @covers ::get_subplugin
-     *
      * @return void
      */
     public function test_get_subplugin(): void {
@@ -404,10 +351,6 @@ final class element_test extends \advanced_testcase {
 
     /**
      * Test add, merge and get information.
-     *
-     * @covers ::get_information
-     * @covers ::add_information
-     * @covers ::merge_information
      *
      * @return void
      * @throws \coding_exception

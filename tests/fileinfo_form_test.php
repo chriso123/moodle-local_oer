@@ -35,7 +35,7 @@ require_once(__DIR__ . '/helper/fromform.php');
 /**
  * Class fileinfo_form_test
  *
- * @coversDefaultClass \local_oer\forms\fileinfo_form
+ * @covers \local_oer\forms\fileinfo_form
  */
 final class fileinfo_form_test extends \advanced_testcase {
     /**
@@ -59,8 +59,6 @@ final class fileinfo_form_test extends \advanced_testcase {
      *
      * Upload and ignore cannot be set together. The mform has dependencies so that these two checkboxes disable each other when
      * selected.
-     *
-     * @covers ::set_state
      *
      * @return void
      * @throws \ReflectionException
@@ -97,11 +95,6 @@ final class fileinfo_form_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::validation
-     * @covers ::definition
-     * @covers ::add_shared_fields_to_form
-     * @covers ::get_required_fields
-     * @covers ::prepare_classification_values_for_form
      */
     public function test_validation(): void {
         // Update from 14.06.2022, now it is possible to select required fields.
@@ -300,10 +293,6 @@ final class fileinfo_form_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::update_metadata
-     * @covers ::add_values_from_form
-     * @covers ::set_value
-     * @covers ::prepare_classification_values_to_store
      */
     public function test_update_metadata(): void {
         $this->resetAfterTest();
@@ -394,8 +383,6 @@ final class fileinfo_form_test extends \advanced_testcase {
     /**
      * Test reset to preference method.
      *
-     * @covers ::reset_form_data_to_preference_values
-     *
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
@@ -484,8 +471,6 @@ final class fileinfo_form_test extends \advanced_testcase {
 
     /**
      * Test for private function add_people.
-     *
-     * @covers ::add_people
      *
      * @return void
      * @throws \ReflectionException

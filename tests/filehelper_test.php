@@ -34,14 +34,13 @@ require_once(__DIR__ . '/helper/testcourse.php');
 /**
  * Class filehelper_test
  *
- * @coversDefaultClass \local_oer\helper\filehelper
+ * @covers \local_oer\helper\filehelper
  */
 final class filehelper_test extends \advanced_testcase {
     /**
      * Test different integer sizes to be converted to human readable filesize.
      *
      * @return void
-     * @covers \local_oer\helper\filehelper::get_readable_filesize
      */
     public function test_get_readable_filesize(): void {
         $this->resetAfterTest();
@@ -75,7 +74,6 @@ final class filehelper_test extends \advanced_testcase {
      * @return void
      * @throws \file_exception
      * @throws \stored_file_creation_exception
-     * @covers \local_oer\helper\filehelper::get_file_url
      */
     public function test_get_file_url(): void {
         global $CFG;

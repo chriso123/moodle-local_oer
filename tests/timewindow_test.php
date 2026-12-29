@@ -30,7 +30,7 @@ use local_oer\time\time_settings;
 /**
  * Class timewindow_testcase
  *
- * @coversDefaultClass \local_oer\time\time_settings
+ * @covers \local_oer\time\time_settings
  */
 final class timewindow_test extends \advanced_testcase {
     /**
@@ -38,7 +38,6 @@ final class timewindow_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::set_next_upload_window
      */
     public function test_daily_upload(): void {
         $this->resetAfterTest(true);
@@ -57,7 +56,6 @@ final class timewindow_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::set_next_upload_window
      */
     public function test_weekly_upload(): void {
         $this->resetAfterTest(true);
@@ -76,7 +74,6 @@ final class timewindow_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::set_next_upload_window
      */
     public function test_monthly_upload(): void {
         $this->resetAfterTest(true);
@@ -95,7 +92,6 @@ final class timewindow_test extends \advanced_testcase {
      *
      * @return void
      * @throws \dml_exception
-     * @covers ::set_next_upload_window
      */
     public function test_custom_upload(): void {
         $this->resetAfterTest(true);
@@ -131,7 +127,6 @@ final class timewindow_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers ::format_difference
      */
     public function test_format_difference(): void {
         $this->resetAfterTest(true);
@@ -150,7 +145,6 @@ final class timewindow_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::get_timeslot_output
      */
     public function test_get_timeslot_output(): void {
         $this->resetAfterTest();

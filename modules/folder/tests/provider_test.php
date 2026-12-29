@@ -30,14 +30,13 @@ use oermod_folder\privacy\provider;
 /**
  * Class provider_test
  *
- * @coversDefaultClass \oermod_folder\privacy\provider
+ * @covers \oermod_folder\privacy\provider
  */
 final class provider_test extends \advanced_testcase {
     /**
      * Test string of language identifier.
      *
      * @return void
-     * @covers ::get_reason
      */
     public function test_get_reason(): void {
         $this->resetAfterTest();

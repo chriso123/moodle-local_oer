@@ -28,7 +28,7 @@ namespace local_oer;
 /**
  * Class oer_config_link_test
  *
- * @coversDefaultClass \local_oer\time\oer_config_link
+ * @covers \local_oer\time\oer_config_link
  */
 final class oer_config_link_test extends \advanced_testcase {
     /**
@@ -36,8 +36,6 @@ final class oer_config_link_test extends \advanced_testcase {
      *
      * @return void
      * @throws \coding_exception
-     * @covers ::__construct
-     * @covers ::output_html
      */
     public function test_output_html(): void {
         $this->resetAfterTest();

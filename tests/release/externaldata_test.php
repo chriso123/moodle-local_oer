@@ -34,13 +34,11 @@ require_once(__DIR__ . '/../helper/testcourse.php');
 /**
  * Test externaldata class
  *
- * @coversDefaultClass \local_oer\release\externaldata
+ * @covers \local_oer\release\externaldata
  */
 final class externaldata_test extends \advanced_testcase {
     /**
      * As the other methods of the abstract class are already tested, only the differences are tested here.
-     *
-     * @covers ::__construct
      *
      * @return void
      * @throws \coding_exception

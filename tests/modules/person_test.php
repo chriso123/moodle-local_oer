@@ -30,7 +30,7 @@ use local_oer\modules\person;
 /**
  * Test element class
  *
- * @coversDefaultClass \local_oer\modules\person
+ * @covers \local_oer\modules\person
  */
 final class person_test extends \advanced_testcase {
     /**
@@ -45,8 +45,6 @@ final class person_test extends \advanced_testcase {
 
     /**
      * Test the set role function of person class.
-     *
-     * @covers ::set_role
      *
      * @return void
      * @throws \coding_exception
@@ -65,8 +63,6 @@ final class person_test extends \advanced_testcase {
 
     /**
      * Test the set firstname function of person class.
-     *
-     * @covers ::set_firstname
      *
      * @return void
      * @throws \coding_exception
@@ -87,8 +83,6 @@ final class person_test extends \advanced_testcase {
     /**
      * Test the set lastname function of person class.
      *
-     * @covers ::set_lastname
-     *
      * @return void
      * @throws \coding_exception
      * @throws \invalid_parameter_exception
@@ -108,8 +102,6 @@ final class person_test extends \advanced_testcase {
     /**
      * Test the set fullname function of person class.
      *
-     * @covers ::set_fullname
-     *
      * @return void
      * @throws \coding_exception
      * @throws \invalid_parameter_exception
@@ -127,8 +119,6 @@ final class person_test extends \advanced_testcase {
 
     /**
      * Test get person array function of person class.
-     *
-     * @covers ::get_person_array
      *
      * @return void
      * @throws \coding_exception
@@ -157,8 +147,6 @@ final class person_test extends \advanced_testcase {
     /**
      * Test role exception in get person array function.
      *
-     * @covers ::get_person_array
-     *
      * @return void
      * @throws \coding_exception
      */
@@ -171,8 +159,6 @@ final class person_test extends \advanced_testcase {
 
     /**
      * Test name exception in get person array function.
-     *
-     * @covers ::get_person_array
      *
      * @return void
      * @throws \coding_exception

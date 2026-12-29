@@ -32,7 +32,7 @@ require_once(__DIR__ . '/helper/testcourse.php');
 /**
  * Testfile for the courseinfo and sync classes
  *
- * @coversDefaultClass \local_oer\zipper
+ * @covers \local_oer\zipper
  */
 final class zipper_test extends \advanced_testcase {
     /**
@@ -44,7 +44,6 @@ final class zipper_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::separate_files_to_packages
      */
     public function test_separate_files_to_packages(): void {
         $this->resetAfterTest(true);
@@ -77,9 +76,6 @@ final class zipper_test extends \advanced_testcase {
      * @throws \coding_exception
      * @throws \dml_exception
      * @throws \moodle_exception
-     * @covers ::compress_file_package
-     * @covers ::prepare_files_to_zip
-     * @covers ::create_metadata_json_temp
      */
     public function test_compress_file_package(): void {
         $this->resetAfterTest(true);

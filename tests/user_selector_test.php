@@ -32,7 +32,7 @@ use local_oer\userlist\userlist;
 /**
  * Class user_selector_test
  *
- * @coversDefaultClass \local_oer\userlist\user_selector
+ * @covers \local_oer\userlist\user_selector
  */
 final class user_selector_test extends \advanced_testcase {
     /**
@@ -41,8 +41,6 @@ final class user_selector_test extends \advanced_testcase {
      * @return void
      * @throws \coding_exception
      * @throws \dml_exception
-     * @covers \local_oer\userlist\user_selector::__construct
-     * @covers \local_oer\userlist\user_selector::find_users
      */
     public function test_find_users(): void {
         $this->resetAfterTest();

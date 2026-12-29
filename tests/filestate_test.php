@@ -36,7 +36,7 @@ require_once(__DIR__ . '/helper/testcourse.php');
 /**
  * Class filestate_test
  *
- * @coversDefaultClass \local_oer\helper\filestate
+ * @covers \local_oer\helper\filestate
  */
 final class filestate_test extends \advanced_testcase {
     /**
@@ -58,9 +58,6 @@ final class filestate_test extends \advanced_testcase {
      * @throws \file_exception
      * @throws \moodle_exception
      * @throws \stored_file_creation_exception
-     * @covers ::calculate_state
-     * @covers ::determine_element_state
-     * @covers ::find_courses_that_use_this_element
      */
     public function test_calculate_file_state(): void {
         $this->resetAfterTest(true);
@@ -232,7 +229,6 @@ final class filestate_test extends \advanced_testcase {
      * Returns a bool value if the current course can edit the current file.
      *
      * @return void
-     * @covers ::metadata_writable
      */
     public function test_metadata_writable(): void {
         $this->resetAfterTest(true);
@@ -270,7 +266,6 @@ final class filestate_test extends \advanced_testcase {
      * @throws \file_exception
      * @throws \moodle_exception
      * @throws \stored_file_creation_exception
-     * @covers \local_oer\helper\filestate::formatted_notwritable_output_html
      */
     public function test_formatted_notwritable_output_html(): void {
         $this->resetAfterTest();

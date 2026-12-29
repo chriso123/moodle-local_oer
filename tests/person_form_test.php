@@ -30,15 +30,13 @@ use local_oer\forms\person_form;
 /**
  * Class person_form_test
  *
- * @coversDefaultClass \local_oer\forms\person_form
+ * @covers \local_oer\forms\person_form
  */
 final class person_form_test extends \advanced_testcase {
     /**
      * Just to run through the code and test for PHP and Moodle warnings/errors.
      *
      * @return void
-     * @covers \local_oer\forms\person_form::validation
-     * @covers \local_oer\forms\person_form::definition
      */
     public function test_validation(): void {
         $this->resetAfterTest();

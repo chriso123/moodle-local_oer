@@ -32,13 +32,11 @@ require_once(__DIR__ . '/../helper/testcourse.php');
 /**
  * Class legacy_test
  *
- * @coversDefaultClass \local_oer\release\legacy
+ * @covers \local_oer\release\legacy
  */
 final class legacy_test extends \advanced_testcase {
     /**
      * Test construction of legacy data structure.
-     *
-     * @covers ::__construct
      *
      * @return void
      * @throws \coding_exception

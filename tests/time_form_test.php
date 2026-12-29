@@ -125,6 +125,13 @@ final class time_form_test extends \advanced_testcase {
 
         $this->assertEmpty($mform->validation($fromform, []));
 
+        // All dates have to be valid, not only the last one.
+        foreach (['31.02;01.03', '29.02;01.03', '32.01;15.02;01.03'] as $dates) {
+            $fromform[time_settings::CONF_CUSTOMDATES] = $dates;
+            $result = $mform->validation($fromform, []);
+            $this->assertArrayHasKey('customdates', $result, $dates);
+        }
+
         $fromform = [
                 time_settings::CONF_RELEASETIME => time_settings::CUSTOM,
                 time_settings::CONF_CUSTOMDATES => '29.02',

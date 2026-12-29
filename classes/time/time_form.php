@@ -122,12 +122,12 @@ class time_form extends \moodleform {
             $tooshort = empty($data[time_settings::CONF_CUSTOMDATES]);
             $tooshort = $tooshort || empty($values);
             foreach ($values as $value) {
-                $february = strpos($value, '29.02') !== false;
+                $february = $february || strpos($value, '29.02') !== false;
                 $daymonth = explode('.', $value);
                 $tooshort = $tooshort || empty($daymonth);
                 $malformed = $malformed || count($daymonth) != 2;
                 if (!$malformed) {
-                    $invalid = !checkdate((int) $daymonth[1], (int) $daymonth[0], (int) $currentyear);
+                    $invalid = $invalid || !checkdate((int) $daymonth[1], (int) $daymonth[0], (int) $currentyear);
                 }
             }
             if ($february || $tooshort || $malformed || $invalid) {

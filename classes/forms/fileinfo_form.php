@@ -65,7 +65,7 @@ class fileinfo_form extends \moodleform {
 
         if (!$element->get_elementstate()->writable) {
             $mform->addElement('hidden', 'nosave', true);
-            $mform->setType('identifier', PARAM_BOOL);
+            $mform->setType('nosave', PARAM_BOOL);
             $notwritable = filestate::formatted_notwritable_output_html($element);
             $mform->addElement('html', $notwritable);
             return;

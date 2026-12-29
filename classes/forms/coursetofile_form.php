@@ -92,16 +92,16 @@ class coursetofile_form extends \moodleform {
                 $identifier = $courseinfo['parent'] . self::COURSEINFO_SEPARATOR .
                         $courseinfo['coursecode'];
                 $data[$identifier] = $courseinfo['state'];
-                $courseinfo['metadata']['description'] = str_replace(
+                $courseinfo['metadata']['description'] = clean_text(str_replace(
                     "\r\n",
                     '<br>',
-                    $courseinfo['metadata']['description']
-                );
-                $courseinfo['metadata']['objectives'] = str_replace(
+                    $courseinfo['metadata']['description'] ?? ''
+                ));
+                $courseinfo['metadata']['objectives'] = clean_text(str_replace(
                     "\r\n",
                     '<br>',
-                    $courseinfo['metadata']['objectives']
-                );
+                    $courseinfo['metadata']['objectives'] ?? ''
+                ));
                 $nodata = '-';
                 $infodata = [
                         'structure' => empty($courseinfo['metadata']['structure']) ? $nodata :

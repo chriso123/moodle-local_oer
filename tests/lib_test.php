@@ -464,6 +464,23 @@ final class lib_test extends \advanced_testcase {
     }
 
     /**
+     * Test that formatted course metadata is cleaned before it is shown.
+     *
+     * @return void
+     */
+    public function test_output_fragment_coursetofile_metadata_is_cleaned(): void {
+        global $DB;
+        [$course, $identifier] = $this->prepare_course();
+        $this->prepare_coursetofile($course->id, $identifier);
+        $DB->set_field('local_oer_courseinfo', 'description', "First line\r\n<b onclick=\"x()\">Second</b> line");
+        $DB->set_field('local_oer_courseinfo', 'objectives', '<em onclick="x()">Goals</em>');
+        $html = $this->fragment($course->id, 'CourseToFileForm', ['identifier' => $identifier]);
+        $this->assertStringNotContainsString('onclick="x()"', $html);
+        $this->assertMatchesRegularExpression('#First line<br ?/?><b>Second</b> line#', $html);
+        $this->assertStringContainsString('<em>Goals</em>', $html);
+    }
+
+    /**
      * Form types to select the course metadata of a file.
      *
      * @return array

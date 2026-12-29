@@ -196,10 +196,10 @@ const addInputFieldInputListener = (prefix, area) => {
 const addStoredTag = (prefix, tagarea) => {
     const select = document.getElementById('id_' + tagarea);
     let tag = select.value;
-    tag = tag.replace(',', ' ').trim();
+    tag = tag.replaceAll(',', ' ').trim();
     const tags = document.querySelector('[name="' + prefix + tagarea + '"]').value;
     document.getElementById('id_' + tagarea).value = '';
-    if (!RegExp('\\b' + tag + '\\b').test(tags)) {
+    if (tag !== '' && !tags.split(',').includes(tag)) {
         if (tags === '') {
             document.querySelector('[name="' + prefix + tagarea + '"]').value = tag;
         } else {

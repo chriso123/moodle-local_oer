@@ -182,7 +182,7 @@ class filelist {
                     'editor' => $element->get_elementstate()->editorid,
                     'courses' => $element->get_elementstate()->courses,
                     'writable' => $element->get_elementstate()->writable,
-                    'coursetofile' => $overwritemetadata == 1 && $element->get_elementstate()->editor == $courseid,
+                    'coursetofile' => $overwritemetadata == 1 && $element->get_elementstate()->editorid == $courseid,
                     'wwwroot' => $CFG->wwwroot, // Add wwwroot, global.config.wwwroot in mustache does not add subfolders.
                     'origins' => $originlist,
             ];

@@ -189,6 +189,8 @@ const addInputFieldInputListener = (prefix, area) => {
         if (e.key !== 'Enter') {
             return;
         }
+        // Prevent that the browser submits the form when it only contains one text field.
+        e.preventDefault();
         addStoredTag(prefix, area);
         showTags(prefix + area);
     });

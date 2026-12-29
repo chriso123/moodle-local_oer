@@ -33,12 +33,16 @@ Feature: Preferences are used as default for the metadata of files
       | Last name  | Lovelace |
     And I click on "Add person" "button" in the "Add person" "dialogue"
     And "Author: Ada Lovelace" "button" should exist
+    And I set the field "Tags" to "teaching"
+    And I press the enter key
+    And "teaching" "button" should exist
     And I click on "Save changes" "button" in the "Preferences" "dialogue"
     And I click on "Edit" "link" in the "lecture.pdf" "local_oer > Element"
     Then the following fields match these values:
       | Licence  | Creative Commons - 4.0 International |
       | Language | English                              |
     And "Author: Ada Lovelace" "button" should exist
+    And "teaching" "button" should exist
 
   Scenario: Files are ignored when it is set in the preferences
     Given I am on the "Course 1" "local_oer > main page" page logged in as "teacher1"

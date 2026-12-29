@@ -154,4 +154,49 @@ final class get_files_test extends \advanced_testcase {
         $this->assertIsArray($result['files']);
         $this->assertCount(5, $result['files']);
     }
+
+    /**
+     * Test the service as it is called by the frontend, the result has to match the defined return values.
+     *
+     * @return void
+     */
+    public function test_service_with_teacher(): void {
+        $this->setAdminUser();
+        $helper = new \local_oer\testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+        $class = \local_oer\services\get_files::class;
+        $result = $class::clean_returnvalue($class::service_returns(), $class::service($course->id));
+        $this->assertCount(5, $result['files']);
+        $this->assertSame('mod_resource', $result['origin'][0]['origin']);
+    }
+
+    /**
+     * Test that a student cannot use the service.
+     *
+     * @return void
+     */
+    public function test_service_without_capability(): void {
+        $this->setAdminUser();
+        $helper = new \local_oer\testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+        $this->expectException(\required_capability_exception::class);
+        \local_oer\services\get_files::service($course->id);
+    }
+
+    /**
+     * Test that a teacher of another course cannot use the service.
+     *
+     * @return void
+     */
+    public function test_service_other_course(): void {
+        $this->setAdminUser();
+        $helper = new \local_oer\testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $other = $this->getDataGenerator()->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($other, 'editingteacher'));
+        $this->expectException(\require_login_exception::class);
+        \local_oer\services\get_files::service($course->id);
+    }
 }

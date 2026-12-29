@@ -32,6 +32,7 @@ use local_oer\modules\element;
 defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/helper/testcourse.php');
+require_once(__DIR__ . '/fixtures/testmodule.php');
 
 /**
  * Class filestate_test
@@ -286,5 +287,87 @@ final class filestate_test extends \advanced_testcase {
         $testcourse->set_file_to_release($course1->id, $element);
         $file = filelist::get_single_file($course1->id, $element->get_identifier());
         $this->assertIsString(filestate::formatted_notwritable_output_html($file));
+    }
+
+    /**
+     * Test the state of elements that are not stored in Moodle.
+     *
+     * @return void
+     */
+    public function test_calculate_state_external(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $editor = $this->getDataGenerator()->create_course();
+        $element = testmodule::create_external_element();
+        $this->assert_file_state($element, $course->id, filestate::STATE_FILE_NOT_EDITED, 0, 1, true);
+
+        $DB->insert_record('local_oer_elements', [
+            'courseid' => $editor->id,
+            'identifier' => $element->get_identifier(),
+            'title' => 'External',
+            'type' => element::OERTYPE_EXTERNAL,
+            'usermodified' => 2,
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ]);
+        $this->assert_file_state($element, $course->id, filestate::STATE_FILE_EDITED, $editor->id, 2, false);
+        $this->assertFalse($element->get_elementstate()->courses[$course->id]['editor']);
+        $this->assertTrue($element->get_elementstate()->courses[$editor->id]['editor']);
+        $this->assert_file_state($element, $editor->id, filestate::STATE_FILE_EDITED, $editor->id, 1, true);
+    }
+
+    /**
+     * Prepare a stored element and return the output for users that cannot edit the metadata.
+     *
+     * @param array $fields Values of the stored element
+     * @return string
+     */
+    private function get_notwritable_output(array $fields): string {
+        global $DB;
+        $this->setAdminUser();
+        $testcourse = new testcourse();
+        $course = $this->getDataGenerator()->create_course();
+        $testcourse->generate_resource($course, $this->getDataGenerator());
+        $testcourse->set_files_to($course->id, 1);
+        $record = $DB->get_record('local_oer_elements', ['courseid' => $course->id]);
+        foreach ($fields as $name => $value) {
+            $DB->set_field('local_oer_elements', $name, $value, ['id' => $record->id]);
+        }
+        return filestate::formatted_notwritable_output_html(filelist::get_single_file($course->id, $record->identifier));
+    }
+
+    /**
+     * Test that the stored metadata is shown and escaped.
+     *
+     * @return void
+     */
+    public function test_formatted_notwritable_output_html_values(): void {
+        $this->resetAfterTest();
+        $html = $this->get_notwritable_output([
+            'title' => 'Title <script>',
+            'tags' => 'firsttag,secondtag',
+            'persons' => '{"persons":[{"role":"Author","firstname":"Ada","lastname":"Lovelace"},' .
+                '{"role":"Presenter","fullname":"Grace Hopper"}]}',
+        ]);
+        $this->assertStringContainsString('Title &lt;script&gt;', $html);
+        $this->assertStringContainsString('>firsttag<', $html);
+        $this->assertStringContainsString('>secondtag<', $html);
+        $this->assertStringContainsString('Author: Ada Lovelace', $html);
+        $this->assertStringContainsString('Presenter: Grace Hopper', $html);
+    }
+
+    /**
+     * Test that long descriptions with multibyte characters are split without loosing text.
+     *
+     * @return void
+     */
+    public function test_formatted_notwritable_output_html_multibyte_description(): void {
+        $this->resetAfterTest();
+        // Every character has two bytes, the additional one-byte character moves the split into a character.
+        $html = $this->get_notwritable_output(['description' => 'x' . str_repeat('ä', 100)]);
+        $this->assertStringContainsString('<summary>x' . str_repeat('ä', 79) . '</summary>', $html);
+        $this->assertMatchesRegularExpression('/<\/summary>\s*' . str_repeat('ä', 21) . '\s*<\/details>/u', $html);
     }
 }

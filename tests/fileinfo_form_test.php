@@ -577,4 +577,180 @@ final class fileinfo_form_test extends \advanced_testcase {
         $name = array_merge($firstnames, $lastnames);
         return implode(' ', $name);
     }
+
+    /**
+     * Get the quickform object to test the values set in definition.
+     *
+     * @param fileinfo_form $form
+     * @return \MoodleQuickForm
+     */
+    private function get_mform(fileinfo_form $form): \MoodleQuickForm {
+        $property = new \ReflectionProperty(\moodleform::class, '_form');
+        $property->setAccessible(true);
+        return $property->getValue($form);
+    }
+
+    /**
+     * Test that preferences are used until the metadata has been stored.
+     *
+     * @return void
+     */
+    public function test_definition_with_preferences(): void {
+        global $DB;
+        set_config('requiredfields', 'description,context,tags,language,resourcetype', 'local_oer');
+        $testcourse = new testcourse();
+        $course = $testcourse->generate_testcourse($this->getDataGenerator());
+        $identifier = $testcourse->get_identifier_of_first_found_file($course);
+        $DB->insert_record('local_oer_preference', [
+            'courseid' => $course->id,
+            'context' => 2,
+            'license' => 'cc-4.0',
+            'persons' => '{"persons":[{"role":"Author","firstname":"Ada","lastname":"Lovelace"},' .
+                '{"role":"Presenter","fullname":"Role is not supported"}]}',
+            'tags' => 'preferencetag',
+            'language' => 'fr',
+            'resourcetype' => 3,
+            'classification' => null,
+            'state' => 2,
+            'usermodified' => 2,
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ]);
+
+        $customdata = ['courseid' => $course->id, 'identifier' => $identifier];
+        $form = new fileinfo_form(null, $customdata);
+        $mform = $this->get_mform($form);
+        $this->assertEquals([2], (array) $mform->getElementValue('context'));
+        $this->assertEquals(['cc-4.0'], (array) $mform->getElementValue('license'));
+        $this->assertEquals(['fr'], (array) $mform->getElementValue('language'));
+        $this->assertEquals([3], (array) $mform->getElementValue('resourcetype'));
+        $this->assertSame('preferencetag', $mform->getElementValue('storedtags'));
+        $this->assertTrue((bool) $mform->getElementValue('ignore'));
+        $this->assertFalse((bool) $mform->getElementValue('upload'));
+        $persons = json_decode($mform->getElementValue('storedperson'))->persons;
+        $this->assertSame(['Author'], array_column($persons, 'role'), 'Only supported roles are added.');
+        foreach (['description', 'context', 'tags', 'language', 'resourcetype'] as $field) {
+            $this->assertTrue($mform->isElementRequired($field), $field);
+        }
+
+        // As soon as the metadata is stored, the preferences are not used anymore.
+        $form->update_metadata(fromform::fileinfoform_submit(
+            $course->id,
+            $identifier,
+            'Title',
+            'Description',
+            1,
+            'public',
+            'en',
+            4,
+            [],
+            0,
+            0,
+            ['stored']
+        ));
+        $mform = $this->get_mform(new fileinfo_form(null, $customdata));
+        $this->assertEquals([1], (array) $mform->getElementValue('context'));
+        $this->assertEquals(['public'], (array) $mform->getElementValue('license'));
+        $this->assertEquals(['en'], (array) $mform->getElementValue('language'));
+        $this->assertEquals([4], (array) $mform->getElementValue('resourcetype'));
+        $this->assertSame('stored', $mform->getElementValue('storedtags'));
+        $this->assertFalse((bool) $mform->getElementValue('ignore'));
+    }
+
+    /**
+     * Test that metadata edited in another course is only shown.
+     *
+     * @return void
+     */
+    public function test_definition_not_writable(): void {
+        $testcourse = new testcourse();
+        $editor = $this->getDataGenerator()->create_course();
+        $other = $this->getDataGenerator()->create_course();
+        foreach ([$editor, $other] as $course) {
+            $testcourse->generate_resource($course, $this->getDataGenerator(), 'shared.pdf', null, 'shared');
+        }
+        $identifier = $testcourse->get_identifier_of_first_found_file($editor);
+        $testcourse->set_files_to($editor->id, 1);
+
+        $form = new fileinfo_form(null, ['courseid' => $other->id, 'identifier' => $identifier]);
+        $this->assertFalse($this->get_mform($form)->elementExists('title'));
+        $this->assertStringContainsString(get_string('metadatanotwritable', 'local_oer'), $form->render());
+        $form = new fileinfo_form(null, ['courseid' => $editor->id, 'identifier' => $identifier]);
+        $this->assertTrue($this->get_mform($form)->elementExists('title'));
+    }
+
+    /**
+     * Test that a second course cannot overwrite the metadata of the editor course.
+     *
+     * @return void
+     */
+    public function test_update_metadata_other_course(): void {
+        global $DB;
+        $testcourse = new testcourse();
+        $editor = $this->getDataGenerator()->create_course();
+        $other = $this->getDataGenerator()->create_course();
+        foreach ([$editor, $other] as $course) {
+            $testcourse->generate_resource($course, $this->getDataGenerator(), 'shared.pdf', null, 'shared');
+        }
+        $identifier = $testcourse->get_identifier_of_first_found_file($editor);
+        $form = new fileinfo_form(null, ['courseid' => $other->id, 'identifier' => $identifier]);
+        $testcourse->set_files_to($editor->id, 1);
+
+        $form->update_metadata(
+            fromform::fileinfoform_submit($other->id, $identifier, 'Overwritten', '', 1, 'cc-4.0', 'en', 1, [], 0, 0)
+        );
+        $record = $DB->get_record('local_oer_elements', ['identifier' => $identifier], '*', MUST_EXIST);
+        $this->assertEquals($editor->id, $record->courseid);
+        $this->assertSame('shared.pdf', $record->title);
+        $log = $DB->get_records('local_oer_log', ['courseid' => $other->id, 'type' => logger::LOGERROR]);
+        $this->assertCount(1, $log);
+    }
+
+    /**
+     * Lists of people and the expected names after duplicates have been removed.
+     *
+     * @return array
+     */
+    public static function duplicate_people_provider(): array {
+        $ada = ['role' => 'Author', 'firstname' => 'Ada', 'lastname' => 'Lovelace'];
+        $grace = ['role' => 'Author', 'fullname' => 'Grace Hopper'];
+        return [
+            'Empty' => [[], 0],
+            'No duplicates' => [[$ada, $grace], 2],
+            'Same first and last name' => [[$ada, $ada], 1],
+            'Same full name' => [[$grace, $grace], 1],
+            'Same person as full name and first and last name' => [
+                [$ada, ['role' => 'Author', 'fullname' => 'Ada Lovelace']], 1,
+            ],
+            'Same person with other role' => [[$ada, ['role' => 'Publisher'] + $ada], 2],
+        ];
+    }
+
+    /**
+     * Test that duplicates are removed.
+     *
+     * @dataProvider duplicate_people_provider
+     * @param array $people
+     * @param int $expected
+     * @return void
+     */
+    public function test_try_to_remove_duplicates(array $people, int $expected): void {
+        $form = (new \ReflectionClass(fileinfo_form::class))->newInstanceWithoutConstructor();
+        $method = new \ReflectionMethod($form, 'try_to_remove_duplicates');
+        $method->setAccessible(true);
+        $people = array_map(static fn(array $person): \stdClass => (object) $person, $people);
+        $method->invokeArgs($form, [&$people]);
+        $this->assertCount($expected, $people);
+    }
+
+    /**
+     * Test that the length of the title is counted in characters, same as in the database.
+     *
+     * @return void
+     */
+    public function test_validation_title_length_multibyte(): void {
+        $form = (new \ReflectionClass(fileinfo_form::class))->newInstanceWithoutConstructor();
+        $this->assertArrayNotHasKey('title', $form->validation(['title' => str_repeat('ü', 255)], []));
+        $this->assertArrayHasKey('title', $form->validation(['title' => str_repeat('ü', 256)], []));
+    }
 }

@@ -274,4 +274,52 @@ final class get_file_test extends \advanced_testcase {
         $this->expectExceptionMessage('Contenthash cannot be empty for single file aquirement.');
         \local_oer\services\get_file::service($course->id, '');
     }
+
+    /**
+     * Test the service as it is called by the frontend, the result has to match the defined return values.
+     *
+     * @return void
+     */
+    public function test_service_with_teacher(): void {
+        $this->setAdminUser();
+        $helper = new \local_oer\testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+        $identifier = $helper->get_identifier_of_first_found_file($course);
+        $class = \local_oer\services\get_file::class;
+        $result = $class::clean_returnvalue($class::service_returns(), $class::service($course->id, $identifier));
+        $this->assertSame($identifier, $result['file']['identifier']);
+        $this->assertTrue($result['file']['writable']);
+    }
+
+    /**
+     * Test that a student cannot use the service.
+     *
+     * @return void
+     */
+    public function test_service_without_capability(): void {
+        $this->setAdminUser();
+        $helper = new \local_oer\testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $identifier = $helper->get_identifier_of_first_found_file($course);
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+        $this->expectException(\required_capability_exception::class);
+        \local_oer\services\get_file::service($course->id, $identifier);
+    }
+
+    /**
+     * Test that a teacher of another course cannot use the service.
+     *
+     * @return void
+     */
+    public function test_service_other_course(): void {
+        $this->setAdminUser();
+        $helper = new \local_oer\testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $identifier = $helper->get_identifier_of_first_found_file($course);
+        $other = $this->getDataGenerator()->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($other, 'editingteacher'));
+        $this->expectException(\require_login_exception::class);
+        \local_oer\services\get_file::service($course->id, $identifier);
+    }
 }

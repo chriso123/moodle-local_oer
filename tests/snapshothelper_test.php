@@ -178,4 +178,36 @@ final class snapshothelper_test extends \advanced_testcase {
         $latest = snapshothelper::get_latest_snapshot_timestamp();
         $this->assertEquals($record->timecreated, $latest);
     }
+
+    /**
+     * Test to load the history of an element and all elements of a release.
+     *
+     * @return void
+     */
+    public function test_get_element_history_and_snapshot_by_releasenumber(): void {
+        global $DB;
+        $testcourse = new testcourse();
+        $course = $testcourse->generate_testcourse($this->getDataGenerator());
+        $testcourse->sync_course_info($course->id);
+        $testcourse->set_files_to($course->id, 2, true);
+        snapshothelper::create_snapshots_of_all_active_courses();
+        $DB->set_field('local_oer_snapshot', 'timecreated', time() - DAYSECS);
+
+        // Only one of the released elements has been changed, so only this one is part of the next release.
+        $identifier = $DB->get_field('local_oer_elements', 'MIN(identifier)', ['releasestate' => 1]);
+        $DB->set_field('local_oer_elements', 'description', 'changed', ['identifier' => $identifier]);
+        snapshothelper::create_snapshots_of_all_active_courses();
+
+        $this->assertCount(2, snapshothelper::get_snapshot_by_releasenumber(1));
+        $second = snapshothelper::get_snapshot_by_releasenumber(2);
+        $this->assertCount(1, $second);
+        $this->assertSame($identifier, reset($second)->identifier);
+        $this->assertCount(0, snapshothelper::get_snapshot_by_releasenumber(3));
+
+        $history = array_values(snapshothelper::get_element_history($identifier));
+        $this->assertCount(2, $history);
+        $this->assertEquals([2, 1], array_column($history, 'releasenumber'), 'The newest release is the first one.');
+        $this->assertSame('changed', $history[0]->description);
+        $this->assertCount(0, snapshothelper::get_element_history('doesnotexist'));
+    }
 }

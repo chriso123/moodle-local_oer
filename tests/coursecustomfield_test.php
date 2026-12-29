@@ -525,4 +525,26 @@ final class coursecustomfield_test extends \advanced_testcase {
         $this->assertEquals('D', coursecustomfield::get_text_of_select_field(4, $selectdata));
         $this->assertEquals('E', coursecustomfield::get_text_of_select_field(5, $selectdata));
     }
+
+    /**
+     * Test that changes in the custom fields of a course are found.
+     *
+     * @return void
+     */
+    public function test_compare_difference(): void {
+        global $DB;
+        $this->setAdminUser();
+        set_config('coursecustomfields', 1, 'local_oer');
+        set_config('coursecustomfieldsvisibility', 0, 'local_oer');
+        $courseid = $this->data['course1']->id;
+        $sync = new courseinfo_sync();
+        $sync->sync_course($courseid);
+        $this->assertFalse(coursecustomfield::compare_difference($courseid), 'Nothing changed after the sync.');
+
+        $stored = coursecustomfield::load_course_customfields_from_oer($courseid);
+        $this->assertNotEmpty($stored);
+        $stored[array_key_first($stored)]['name'] = 'Changed category';
+        $DB->set_field('local_oer_courseinfo', 'customfields', json_encode($stored), ['courseid' => $courseid]);
+        $this->assertTrue(coursecustomfield::compare_difference($courseid));
+    }
 }

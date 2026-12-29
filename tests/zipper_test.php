@@ -98,4 +98,109 @@ final class zipper_test extends \advanced_testcase {
 
         // MDL-0 TODO: add some variations?...
     }
+
+    /**
+     * Prepare a course with released files.
+     *
+     * @param string[] $contents Content of the files.
+     * @return \stdClass
+     */
+    private function prepare_released_files(array $contents): \stdClass {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('enabledmodplugins', 'resource', 'local_oer');
+        $helper = new testcourse();
+        $course = $this->getDataGenerator()->create_course();
+        foreach ($contents as $content) {
+            $helper->generate_resource($course, $this->getDataGenerator(), '', null, $content);
+        }
+        $helper->sync_course_info($course->id);
+        $helper->set_files_to($course->id, count($contents), true);
+        (new snapshot($course->id))->create_snapshot_of_course_files(1);
+        return $course;
+    }
+
+    /**
+     * Maximum package size and the expected file sizes of the packages.
+     *
+     * @return array
+     */
+    public static function package_size_provider(): array {
+        return [
+            'No limit' => [0, [240]],
+            'Everything fits exactly' => [240, [240]],
+            'Two packages, a third file is one byte too much' => [179, [120, 120]],
+            'One package per file' => [60, [60, 60, 60, 60]],
+        ];
+    }
+
+    /**
+     * Test that the files are split in multiple packages.
+     *
+     * @dataProvider package_size_provider
+     * @param int $maxsize
+     * @param int[] $expected
+     * @return void
+     */
+    public function test_separate_files_to_multiple_packages(int $maxsize, array $expected): void {
+        $contents = [];
+        foreach (['a', 'b', 'c', 'd'] as $char) {
+            $contents[] = str_repeat($char, 60);
+        }
+        $course = $this->prepare_released_files($contents);
+        set_config('zipperfilesize', $maxsize, 'local_oer');
+        [$packages, $info] = (new zipper())->separate_files_to_packages($course->id);
+        $this->assertCount(count($expected), $packages);
+        $this->assertEquals(240, $info['general']['fullsize']);
+        foreach ($expected as $key => $size) {
+            $this->assertEquals($size, $info[$key]['filesize']);
+            $this->assertEquals($size / 60, $info[$key]['files']);
+            $this->assertCount($size / 60, $packages[$key]);
+        }
+
+        // The limit is ignored for a single package.
+        [$packages] = (new zipper())->separate_files_to_packages($course->id, true);
+        $this->assertCount(1, $packages);
+    }
+
+    /**
+     * Test the content of the ZIP file, and that all temporary files are deleted.
+     *
+     * @return void
+     */
+    public function test_zip_content_and_cleanup(): void {
+        global $DB;
+        $course = $this->prepare_released_files(['content of the file']);
+        $zipper = new zipper();
+        $this->assertNull($zipper->compress_file_package($course->id, []), 'Nothing to compress');
+
+        [$packages] = $zipper->separate_files_to_packages($course->id, true);
+        $zipfile = $zipper->compress_file_package($course->id, $packages[0]);
+        $snapshot = $DB->get_record('local_oer_snapshot', ['courseid' => $course->id]);
+        $hash = sha1($snapshot->identifier);
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($zipfile));
+        $this->assertEquals(2, $zip->numFiles);
+        $this->assertSame('content of the file', $zip->getFromName($hash));
+        $metadata = json_decode($zip->getFromName($hash . '.json'));
+        $this->assertSame($snapshot->identifier, $metadata->identifier);
+        $this->assertSame($snapshot->title, $metadata->title);
+        $zip->close();
+
+        $this->assertSame([basename($zipfile)], array_values(array_diff(scandir(dirname($zipfile)), ['.', '..'])));
+        $zipper->delete_temp_folder($zipfile);
+        $this->assertDirectoryDoesNotExist(dirname($zipfile));
+    }
+
+    /**
+     * Test the download when nothing has been released in the course.
+     *
+     * @return void
+     */
+    public function test_download_zip_file_without_released_files(): void {
+        $course = $this->prepare_released_files([]);
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage("Failed to zip elements for course $course->id");
+        (new zipper())->download_zip_file($course->id);
+    }
 }

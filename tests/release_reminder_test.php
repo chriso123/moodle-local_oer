@@ -319,4 +319,52 @@ final class release_reminder_test extends \advanced_testcase {
             $DB->update_record('local_oer_elements', $record);
         }
     }
+
+    /**
+     * Settings that prevent sending an email.
+     *
+     * @return array
+     */
+    public static function incomplete_settings_provider(): array {
+        return [
+            'Disabled' => [release_reminder::CONF_ENABLED, 0],
+            'No subject' => [release_reminder::CONF_SUBJECT, ''],
+            'No body' => [release_reminder::CONF_BODY, ''],
+            'No release time' => [\local_oer\time\time_settings::RELEASETIME, 0],
+        ];
+    }
+
+    /**
+     * Test that no email is sent when the settings are incomplete.
+     *
+     * @dataProvider incomplete_settings_provider
+     * @param string $setting
+     * @param string|int $value
+     * @return void
+     */
+    public function test_send_if_due_with_incomplete_settings(string $setting, string|int $value): void {
+        $user = $this->getDataGenerator()->create_user();
+        set_config('allowedlist', 1, 'local_oer');
+        $this->add_userlist_entry($user->id, userlist::TYPE_A);
+        set_config($setting, $value, 'local_oer');
+
+        $sink = $this->redirectEmails();
+        $this->assertSame(0, release_reminder::send_if_due());
+        $this->assertCount(0, $sink->get_messages());
+    }
+
+    /**
+     * Test that suspended users do not get an email.
+     *
+     * @return void
+     */
+    public function test_send_if_due_ignores_suspended_users(): void {
+        $user = $this->getDataGenerator()->create_user(['suspended' => 1]);
+        set_config('allowedlist', 1, 'local_oer');
+        $this->add_userlist_entry($user->id, userlist::TYPE_A);
+
+        $sink = $this->redirectEmails();
+        $this->assertSame(0, release_reminder::send_if_due());
+        $this->assertCount(0, $sink->get_messages());
+    }
 }

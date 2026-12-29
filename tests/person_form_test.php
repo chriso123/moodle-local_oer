@@ -27,6 +27,10 @@ namespace local_oer;
 
 use local_oer\forms\person_form;
 
+defined('MOODLE_INTERNAL') || die();
+
+require_once(__DIR__ . '/fixtures/testmodule.php');
+
 /**
  * Class person_form_test
  *
@@ -43,5 +47,33 @@ final class person_form_test extends \advanced_testcase {
         $mform = new person_form(null, ['creator' => 'preference']);
         $result = $mform->validation([], []);
         $this->assertEmpty($result);
+    }
+
+    /**
+     * Test that only the roles of the subplugin are selectable.
+     *
+     * @return void
+     */
+    public function test_definition_for_subplugin(): void {
+        $html = (new person_form(null, ['creator' => testmodule::class]))->render();
+        $this->assertStringContainsString('value="Presenter"', $html);
+        $this->assertStringContainsString('value="Publisher"', $html);
+        $this->assertStringNotContainsString('value="Author"', $html);
+        $this->assertStringNotContainsString('<table', $html, 'The overview is only needed for preferences.');
+    }
+
+    /**
+     * Test that the roles of all subplugins and an overview is shown for preferences.
+     *
+     * @return void
+     */
+    public function test_definition_for_preference(): void {
+        $this->resetAfterTest();
+        set_config('enabledmodplugins', 'folder,resource', 'local_oer');
+        $html = (new person_form(null, ['creator' => 'preference']))->render();
+        $this->assertStringContainsString('value="Author"', $html);
+        $this->assertStringContainsString('<table', $html);
+        $this->assertStringContainsString(get_string('pluginname', 'mod_resource'), $html);
+        $this->assertStringContainsString('*' . get_string('author', 'local_oer'), $html, 'Required roles are marked.');
     }
 }

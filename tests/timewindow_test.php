@@ -88,38 +88,34 @@ final class timewindow_test extends \advanced_testcase {
     }
 
     /**
-     * Test custom release
+     * Test custom dates, the next date in the future has to be used.
+     *
+     * The dates are relative to the current date, fixed dates would fail on some days of the year.
      *
      * @return void
      * @throws \dml_exception
      */
     public function test_custom_upload(): void {
         $this->resetAfterTest(true);
-        $time1 = '23:59';
-        $time2 = '00:00';
-        $custom1 = '31.12'; // This test always results in current year setting.
-        $custom2 = '01.01'; // This test always results in next year setting.
-        // JFYI: UnitTests uses Australia/Perth timezone.
-        $year1 = date("Y");
-        $year2 = date("Y") + 1;
-        $compare1 = new \DateTime();
-        $compare1->setDate($year1, 12, 31);
-        $compare1->setTime(23, 59);
+        $time = '12:30';
         set_config(time_settings::CONF_RELEASETIME, time_settings::CUSTOM, 'local_oer');
-        set_config(time_settings::CONF_RELEASEHOUR, $time1, 'local_oer');
-        set_config(time_settings::CONF_CUSTOMDATES, $custom1, 'local_oer');
+        set_config(time_settings::CONF_RELEASEHOUR, $time, 'local_oer');
+        $soon = new \DateTime("+10 days $time");
+        $later = new \DateTime("+40 days $time");
+        $past = new \DateTime("-10 days $time");
+
+        // The order of the dates is not relevant.
+        $dates = [$later->format('d.m'), $past->format('d.m'), $soon->format('d.m')];
+        set_config(time_settings::CONF_CUSTOMDATES, implode(';', $dates), 'local_oer');
         time_settings::set_next_upload_window();
-        $updatetime = get_config('local_oer', time_settings::RELEASETIME);
-        $this->assertEquals($compare1->getTimestamp(), $updatetime);
-        set_config(time_settings::CONF_RELEASETIME, time_settings::CUSTOM, 'local_oer');
-        set_config(time_settings::CONF_RELEASEHOUR, $time2, 'local_oer');
-        set_config(time_settings::CONF_CUSTOMDATES, $custom2, 'local_oer');
-        $compare2 = new \DateTime();
-        $compare2->setDate($year2, 1, 1);
-        $compare2->setTime(00, 00);
+        $this->assertEquals($soon->getTimestamp(), get_config('local_oer', time_settings::RELEASETIME));
+
+        // Todays date is already over, so the next release is in one year.
+        $today = new \DateTime("today $time");
+        set_config(time_settings::CONF_CUSTOMDATES, $today->format('d.m'), 'local_oer');
         time_settings::set_next_upload_window();
-        $updatetime = get_config('local_oer', time_settings::RELEASETIME);
-        $this->assertEquals($compare2->getTimestamp(), $updatetime);
+        $next = new \DateTime((date('Y') + 1) . $today->format('-m-d') . " $time");
+        $this->assertEquals($next->getTimestamp(), get_config('local_oer', time_settings::RELEASETIME));
     }
 
     /**
@@ -154,6 +150,16 @@ final class timewindow_test extends \advanced_testcase {
         $course = $helper->generate_testcourse($this->getDataGenerator());
         $helper->sync_course_info($course->id);
         $helper->set_files_to($course->id, 5, true);
-        $this->assertIsString(time_settings::get_timeslot_output($course->id));
+        $release = time() + 2 * DAYSECS + HOURSECS;
+        set_config(time_settings::RELEASETIME, $release, 'local_oer');
+        $html = time_settings::get_timeslot_output($course->id);
+        $this->assertStringContainsString(userdate($release), $html);
+        $this->assertStringContainsString('2 days', $html);
+
+        $release = time() - DAYSECS;
+        set_config(time_settings::RELEASETIME, $release, 'local_oer');
+        $html = time_settings::get_timeslot_output($course->id);
+        $this->assertStringNotContainsString(userdate($release), $html);
+        $this->assertStringNotContainsString('days', $html);
     }
 }

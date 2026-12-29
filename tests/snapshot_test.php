@@ -31,6 +31,7 @@ use local_oer\metadata\coursetofile;
 defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/helper/testcourse.php');
+require_once(__DIR__ . '/fixtures/testmodule.php');
 
 /**
  * Class snapshot_test
@@ -101,19 +102,6 @@ final class snapshot_test extends \advanced_testcase {
         $helper->set_files_to($course->id, 2, true);
         $snapshot->create_snapshot_of_course_files(4);
         $this->assertEquals(2, $DB->count_records('local_oer_snapshot'), 'Two files have been released.');
-    }
-
-    /**
-     * Test the creation of a file snapshot.
-     *
-     * TODO: define test steps.
-     *
-     * @return void
-     */
-    public function test_create_file_snapshot(): void {
-        $this->resetAfterTest();
-        // ToDo: write test.
-        $this->assertTrue(true, 'Prevent risky test flag.');
     }
 
     /**
@@ -327,5 +315,142 @@ final class snapshot_test extends \advanced_testcase {
         $entry->timemodified = $time;
         $DB->insert_record('local_oer_courseinfo', $entry);
         return $entry;
+    }
+
+    /**
+     * Test that nothing is released without active course metadata.
+     *
+     * @return void
+     */
+    public function test_create_snapshot_without_courseinfo(): void {
+        global $DB;
+        $helper = new testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $helper->set_files_to($course->id, 1, true);
+        (new snapshot($course->id))->create_snapshot_of_course_files(1);
+        $this->assertEquals(0, $DB->count_records('local_oer_snapshot'));
+        $log = $DB->get_record('local_oer_log', ['courseid' => $course->id], '*', MUST_EXIST);
+        $this->assertSame(logger::LOGERROR, $log->type);
+        $this->assertStringContainsString('Course does not have courseinfo', $log->message);
+    }
+
+    /**
+     * Test that a file marked for release is logged when it does not fulfill the requirements.
+     *
+     * @return void
+     */
+    public function test_create_snapshot_requirements_not_fulfilled(): void {
+        global $DB;
+        $helper = new testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $helper->sync_course_info($course->id);
+        $helper->set_files_to($course->id, 1, true);
+        $DB->set_field('local_oer_elements', 'license', 'allrightsreserved', ['courseid' => $course->id]);
+        (new snapshot($course->id))->create_snapshot_of_course_files(1);
+        $this->assertEquals(0, $DB->count_records('local_oer_snapshot'));
+        $log = $DB->get_record('local_oer_log', ['courseid' => $course->id], '*', MUST_EXIST);
+        $this->assertSame(logger::LOGERROR, $log->type);
+        $this->assertStringContainsString('does not fulfill all requirements', $log->message);
+    }
+
+    /**
+     * Test that the values of the metadata are stored, and only the newest snapshot of a file is loaded.
+     *
+     * @return void
+     */
+    public function test_create_file_snapshot(): void {
+        global $DB, $USER;
+        $helper = new testcourse();
+        $course = $helper->generate_testcourse($this->getDataGenerator());
+        $helper->sync_course_info($course->id);
+        $helper->set_files_to($course->id, 1, true);
+        $snapshot = new snapshot($course->id);
+        $snapshot->create_snapshot_of_course_files(1);
+        $element = $DB->get_record('local_oer_elements', ['courseid' => $course->id]);
+        $first = $DB->get_record('local_oer_snapshot', ['courseid' => $course->id]);
+        foreach (['identifier', 'title', 'context', 'license', 'persons', 'language', 'resourcetype', 'type'] as $field) {
+            $this->assertEquals($element->$field, $first->$field, $field);
+        }
+        $this->assertEquals(1, $first->releasenumber);
+        $this->assertEquals($USER->id, $first->usermodified);
+        $typedata = json_decode($first->typedata);
+        $this->assertGreaterThan(0, $typedata->filesize);
+        $this->assertObjectHasProperty('mimetype', $typedata);
+        $this->assertStringContainsString('pluginfile.php', $typedata->source);
+        $courses = json_decode($first->coursemetadata);
+        $this->assertCount(1, $courses);
+        $this->assertSame($course->fullname, $courses[0]->coursename);
+
+        $DB->set_field('local_oer_snapshot', 'timecreated', time() - DAYSECS, ['id' => $first->id]);
+        $DB->set_field('local_oer_elements', 'title', 'New title', ['id' => $element->id]);
+        $snapshot->create_snapshot_of_course_files(2);
+        $this->assertEquals(2, $DB->count_records('local_oer_snapshot'));
+        $latest = $snapshot->get_latest_course_snapshot();
+        $this->assertCount(1, $latest);
+        $this->assertSame('New title', $latest[$element->identifier]->title);
+        $this->assertNotSame($first->releasehash, $latest[$element->identifier]->releasehash);
+    }
+
+    /**
+     * Test that the information of external elements is added to the snapshot.
+     *
+     * @return void
+     */
+    public function test_create_file_snapshot_external(): void {
+        global $DB;
+        $element = testmodule::create_external_element();
+        $element->add_information('type', 'local_oer', 'Duration', 'duration', '3600');
+        $element->add_information('type', 'local_oer', 'Not released', null, 'internal');
+        $element->set_stored_metadata((object) [
+            'title' => 'Video',
+            'license' => 'cc-4.0',
+            'description' => 'Description',
+            'context' => 1,
+            'persons' => '{"persons":[{"role":"Presenter","fullname":"Grace Hopper"}]}',
+            'tags' => '',
+            'language' => 'en',
+            'resourcetype' => 1,
+            'classification' => null,
+            'releasestate' => 1,
+            'timemodified' => time(),
+        ]);
+        $method = new \ReflectionMethod(snapshot::class, 'create_file_snapshot');
+        $method->setAccessible(true);
+        $method->invoke(new snapshot(5), $element, [['identifier' => 'abc']], [], 3);
+
+        $record = $DB->get_record('local_oer_snapshot', ['identifier' => $element->get_identifier()], '*', MUST_EXIST);
+        $this->assertEquals(['source' => 'https://example.com/abc123', 'duration' => '3600'], json_decode($record->typedata, true));
+        $this->assertSame('[{"identifier":"abc"}]', $record->coursemetadata);
+        $this->assertEquals(3, $record->releasenumber);
+    }
+
+    /**
+     * Test that custom fields of the course are added when the setting is active.
+     *
+     * @return void
+     */
+    public function test_customfields_in_courseinfo_metadata(): void {
+        $category = $this->getDataGenerator()->create_custom_field_category(['name' => 'OER']);
+        $this->getDataGenerator()->create_custom_field([
+            'name' => 'Semester',
+            'shortname' => 'semester',
+            'type' => 'text',
+            'categoryid' => $category->get('id'),
+            'configdata' => ['visibility' => 2],
+        ]);
+        $course = $this->getDataGenerator()->create_course(['customfield_semester' => 'Winter']);
+        $method = new \ReflectionMethod(snapshot::class, 'get_active_courseinfo_metadata');
+        $method->setAccessible(true);
+
+        set_config('coursecustomfields', 1, 'local_oer');
+        set_config('coursecustomfieldsvisibility', 0, 'local_oer');
+        (new testcourse())->sync_course_info($course->id);
+        [, $courseinfo] = $method->invoke(new snapshot($course->id));
+        $this->assertSame('Winter', $courseinfo[0]['customfields'][0]['data']);
+        $this->assertSame('semester', $courseinfo[0]['customfields'][0]['shortname']);
+
+        set_config('coursecustomfields', 0, 'local_oer');
+        [, $courseinfo] = $method->invoke(new snapshot($course->id));
+        $this->assertArrayNotHasKey('customfields', $courseinfo[0]);
     }
 }

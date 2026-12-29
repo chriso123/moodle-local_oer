@@ -186,4 +186,52 @@ final class courseinfo_sync_test extends \advanced_testcase {
         $this->assertEquals(json_encode($new), $fields);
         $this->assertTrue($update);
     }
+
+    /**
+     * Fields that can be overwritten by a user.
+     *
+     * @return array
+     */
+    public static function overwritable_field_provider(): array {
+        return [
+            ['coursename'],
+            ['structure'],
+            ['description'],
+            ['objectives'],
+            ['organisation'],
+            ['language'],
+            ['lecturer'],
+        ];
+    }
+
+    /**
+     * Test that changed values are only updated when the field has not been overwritten.
+     *
+     * @dataProvider overwritable_field_provider
+     * @param string $field
+     * @return void
+     */
+    public function test_compare_course(string $field): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $compare = new \ReflectionMethod(courseinfo_sync::class, 'compare_course');
+        $compare->setAccessible(true);
+        $old = $this->get_courseinfo_entry(5);
+        $old->id = 1;
+        $old->organisation_edited = 0;
+        $new = clone $old;
+
+        [, $update] = $compare->invoke(new courseinfo_sync(), $old, $new);
+        $this->assertFalse($update, 'Nothing changed.');
+
+        $new->$field = 'xy';
+        [$course, $update] = $compare->invoke(new courseinfo_sync(), $old, $new);
+        $this->assertTrue($update);
+        $this->assertSame('xy', $course->$field);
+
+        $old->{$field . '_edited'} = 1;
+        [$course, $update] = $compare->invoke(new courseinfo_sync(), $old, $new);
+        $this->assertFalse($update, 'The overwritten value has to be kept.');
+        $this->assertSame($old->$field, $course->$field);
+    }
 }

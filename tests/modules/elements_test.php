@@ -300,4 +300,16 @@ final class elements_test extends \advanced_testcase {
         $this->assertCount($items, $elements, 'Calls counting interface');
         $this->assertEquals($items, $elements->count());
     }
+
+    /**
+     * Test exception for a property that exists, but has no getter with the same name.
+     *
+     * @return void
+     */
+    public function test_find_element_method_exists_exception(): void {
+        $elements = new elements();
+        $this->expectException('coding_exception');
+        $this->expectExceptionMessage('Unknown method get_creator');
+        $elements->find_element('creator', 'abc');
+    }
 }

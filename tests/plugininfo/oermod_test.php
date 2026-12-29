@@ -28,6 +28,7 @@ namespace local_oer;
 defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/../helper/testcourse.php');
+require_once(__DIR__ . '/../fixtures/testmodule.php');
 
 use local_oer\modules\module;
 use local_oer\plugininfo\oermod;
@@ -300,5 +301,58 @@ final class oermod_test extends \advanced_testcase {
         $this->assertCount(4, $roles[0]);
         $this->assertCount(3, $roles[1]);
         $this->assertEquals($compare, $roles);
+    }
+
+    /**
+     * Enabled plugins and the names that must not be found in it.
+     *
+     * @return array
+     */
+    public static function plugin_not_enabled_provider(): array {
+        return [
+            'Nothing enabled' => ['', 'resource'],
+            'Other plugin enabled' => ['folder', 'resource'],
+            'Name is part of another name' => ['resource,folder', 'source'],
+        ];
+    }
+
+    /**
+     * Test that only the exact name of a plugin is enabled.
+     *
+     * @dataProvider plugin_not_enabled_provider
+     * @param string $config
+     * @param string $plugin
+     * @return void
+     */
+    public function test_plugin_is_not_enabled(string $config, string $plugin): void {
+        set_config('enabledmodplugins', $config, 'local_oer');
+        $this->assertFalse(oermod::plugin_is_enabled($plugin));
+    }
+
+    /**
+     * Test that a failed release is logged.
+     *
+     * @return void
+     */
+    public function test_set_element_to_release_fails(): void {
+        global $DB;
+        $this->setAdminUser();
+        $element = testmodule::create_external_element();
+        oermod::set_element_to_release(5, $element);
+        $log = $DB->get_records('local_oer_log', ['courseid' => 5]);
+        $this->assertCount(1, $log);
+        $log = reset($log);
+        $this->assertSame(logger::LOGERROR, $log->type);
+        $this->assertSame(testmodule::class, $log->component);
+        $this->assertSame($element->get_identifier() . ' set to release did not work', $log->message);
+    }
+
+    /**
+     * Test that no information is shown when the subplugin does not write data to its source.
+     *
+     * @return void
+     */
+    public function test_get_writable_fields_empty(): void {
+        $this->assertNull(oermod::get_writable_fields(testmodule::create_external_element()));
     }
 }

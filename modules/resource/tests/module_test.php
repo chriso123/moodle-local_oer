@@ -25,7 +25,8 @@
 
 namespace oermod_resource;
 
-
+use local_oer\identifier;
+use local_oer\modules\element;
 use local_oer\testcourse;
 
 defined('MOODLE_INTERNAL') || die();
@@ -34,7 +35,7 @@ require_once(__DIR__ . '/../../../tests/helper/testcourse.php');
 require_once(__DIR__ . '/../../../tests/helper/fromform.php');
 
 /**
- * Class info_test
+ * Class module_test
  *
  * @covers \oermod_resource\module
  */
@@ -72,7 +73,7 @@ final class module_test extends \advanced_testcase {
         $module = new module();
         $elements = $module->load_elements($this->course->id);
 
-        $this->assertEquals(count($elements), 5);
+        $this->assertCount(5, $elements);
         foreach ($elements as $element) {
             $module->write_to_source($element);
         }
@@ -88,5 +89,60 @@ final class module_test extends \advanced_testcase {
         $this->assertEquals(count($supportedroles[1]), 3);
 
         $this->assertEquals($module->set_element_to_release(iterator_to_array($elements)[0]), true);
+    }
+
+    /**
+     * Test the values of a loaded element.
+     *
+     * @return void
+     */
+    public function test_load_elements_values(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $helper = new testcourse();
+        $course = $this->getDataGenerator()->create_course();
+        $helper->generate_resource($course, $this->getDataGenerator(), 'lecture.pdf', null, 'content');
+
+        $elements = (new module())->load_elements($course->id);
+        $this->assertCount(1, $elements);
+        $element = $elements->get_element_by_key(0);
+        $this->assertSame(element::OERTYPE_MOODLEFILE, $element->get_type());
+        $this->assertSame(module::class, $element->get_subplugin());
+        $this->assertSame('lecture.pdf', $element->get_title());
+        $this->assertSame('application/pdf', $element->get_mimetype());
+        $this->assertSame(strlen('content'), $element->get_filesize());
+        $this->assertSame('allrightsreserved', $element->get_license());
+        $this->assertSame(['mod_resource' => ['pluginname', 'mod_resource']], $element->get_origin());
+        $identifier = identifier::compose('moodle', $CFG->wwwroot, 'file', 'contenthash', sha1('content'));
+        $this->assertSame($identifier, $element->get_identifier());
+        $this->assertCount(1, $element->get_storedfiles());
+        $this->assertCount(3, $element->get_information(), 'Mimetype, section and activity.');
+    }
+
+    /**
+     * Test that a course without files does not have elements.
+     *
+     * @return void
+     */
+    public function test_load_elements_empty_course(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $this->assertCount(0, (new module())->load_elements($course->id));
+    }
+
+    /**
+     * Test that the licence is written back to the file.
+     *
+     * @return void
+     */
+    public function test_write_to_source(): void {
+        $this->resetAfterTest();
+        $module = new module();
+        $element = $module->load_elements($this->course->id)->get_element_by_key(0);
+        $this->assertSame('allrightsreserved', $element->get_license());
+        $element->set_license('cc-4.0');
+        $module->write_to_source($element);
+        $stored = $module->load_elements($this->course->id)->find_element('identifier', $element->get_identifier());
+        $this->assertSame('cc-4.0', $stored->get_license());
     }
 }

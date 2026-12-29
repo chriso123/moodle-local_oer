@@ -101,4 +101,51 @@ final class information_test extends \advanced_testcase {
         $hash = sha1(get_string('pluginname', 'local_oer') . 'abc');
         $this->assertEquals($hash, $information->get_id());
     }
+
+    /**
+     * Test set and get metadatafield method.
+     *
+     * @return void
+     */
+    public function test_set_get_metadatafield(): void {
+        $information = new information();
+        $this->assertSame('', $information->get_metadatafield());
+        $information->set_metadatafield('duration');
+        $this->assertSame('duration', $information->get_metadatafield());
+        $information->set_metadatafield(null);
+        $this->assertNull($information->get_metadatafield());
+        $this->expectException('invalid_parameter_exception');
+        $information->set_metadatafield('not_allowed 1');
+    }
+
+    /**
+     * Test set and get raw data method.
+     *
+     * @return void
+     */
+    public function test_set_get_raw_data(): void {
+        $information = new information();
+        $this->assertSame('', $information->get_raw_data());
+        $information->set_raw_data('äöü <b>raw</b>');
+        $this->assertSame('äöü <b>raw</b>', $information->get_raw_data());
+    }
+
+    /**
+     * Test that all necessary fields are needed for a valid information.
+     *
+     * @return void
+     */
+    public function test_validate_info(): void {
+        $information = new information();
+        $this->assertFalse($information->validate_info());
+        $information->set_area('pluginname', 'local_oer');
+        $this->assertFalse($information->validate_info(), 'Name is missing.');
+        $information->set_name('abc');
+        $this->assertFalse($information->validate_info(), 'The metadata field is not ignored, so raw data is needed.');
+        $information->set_raw_data('abc');
+        $this->assertTrue($information->validate_info());
+        $information->set_raw_data('');
+        $information->set_metadatafield(null);
+        $this->assertTrue($information->validate_info(), 'Raw data is not needed when it is not added to the release.');
+    }
 }

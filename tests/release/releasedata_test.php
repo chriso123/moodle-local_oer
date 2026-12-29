@@ -109,4 +109,20 @@ final class releasedata_test extends \advanced_testcase {
         $this->assertCount(3, $metadata['license']);
         $this->assertEquals('CC BY 4.0', $metadata['license']['shortname']);
     }
+
+    /**
+     * Test that empty classification values result in an empty list.
+     *
+     * @return void
+     */
+    public function test_prepare_classification_fields_empty(): void {
+        $this->resetAfterTest();
+        set_config('enabledclassificationplugins', '', 'local_oer');
+        $dummy = (new \ReflectionClass(testdummy::class))->newInstanceWithoutConstructor();
+        $method = new \ReflectionMethod($dummy, 'prepare_classification_fields');
+        $method->setAccessible(true);
+        $this->assertSame([], $method->invoke($dummy, null));
+        $this->assertSame([], $method->invoke($dummy, ''));
+        $this->assertSame([], $method->invoke($dummy, '{"doesnotexist":["1"]}'));
+    }
 }

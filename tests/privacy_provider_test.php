@@ -296,4 +296,92 @@ final class privacy_provider_test extends provider_testcase {
         $list = $DB->count_records('local_oer_userlist');
         $this->assertEquals(0, $list);
     }
+
+    /**
+     * Test that all tables and fields of the plugin are described with an existing language string.
+     *
+     * @return void
+     */
+    public function test_get_metadata_is_complete(): void {
+        global $DB;
+        $described = [];
+        foreach (provider::get_metadata(new collection('local_oer'))->get_collection() as $table) {
+            $described[$table->get_name()] = array_keys($table->get_privacy_fields());
+            foreach (array_merge([$table->get_summary()], $table->get_privacy_fields()) as $string) {
+                $this->assertTrue(get_string_manager()->string_exists($string, 'local_oer'), $string);
+            }
+        }
+        $tables = array_merge(['local_oer_userlist'], provider::get_tablenames_except_userlist());
+        $this->assertEqualsCanonicalizing($tables, array_keys($described));
+        foreach ($tables as $table) {
+            $columns = array_diff(array_keys($DB->get_columns($table)), ['id']);
+            $this->assertEqualsCanonicalizing($columns, $described[$table], $table);
+        }
+    }
+
+    /**
+     * Test that only the data of the requested user is exported from a course.
+     *
+     * @return void
+     */
+    public function test_export_user_data_in_course(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $course = $this->getDataGenerator()->create_course();
+        $context = \context_course::instance($course->id);
+        $this->add_to_oer_elements_table($user->id, $course->id);
+        $DB->set_field('local_oer_elements', 'identifier', 'own', ['usermodified' => $user->id]);
+        $this->add_to_oer_elements_table($other->id, $course->id);
+        $DB->set_field('local_oer_elements', 'identifier', 'other', ['usermodified' => $other->id]);
+
+        provider::export_user_data(new approved_contextlist($user, 'local_oer', [$context->id]));
+        $data = (array) writer::with_context($context)->get_data(['local_oer_elements']);
+        $this->assertCount(1, $data);
+        $entry = (array) reset($data);
+        $this->assertEquals($user->id, $entry['usermodified']);
+        $this->assertSame('own', $entry['identifier']);
+        $this->assertEmpty(writer::with_context(\context_system::instance())->get_data(['local_oer_userlist']));
+    }
+
+    /**
+     * Test that nothing is deleted without approved contexts.
+     *
+     * @return void
+     */
+    public function test_delete_data_for_user_without_contexts(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->add_user_to_list($user->id);
+        provider::delete_data_for_user(new approved_contextlist($user, 'local_oer', []));
+        $this->assertEquals(1, $DB->count_records('local_oer_userlist'));
+    }
+
+    /**
+     * Test that only the approved users are replaced in a course.
+     *
+     * @return void
+     */
+    public function test_delete_data_for_users_in_course(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $course = $this->getDataGenerator()->create_course();
+        $othercourse = $this->getDataGenerator()->create_course();
+        $entries = [[$user->id, $course->id], [$other->id, $course->id], [$user->id, $othercourse->id]];
+        foreach ($entries as $key => [$userid, $courseid]) {
+            $this->add_to_oer_elements_table($userid, $courseid);
+            $DB->set_field('local_oer_elements', 'identifier', "id$key", ['identifier' => '']);
+        }
+
+        $context = \context_course::instance($course->id);
+        provider::delete_data_for_users(new approved_userlist($context, 'local_oer', [$user->id]));
+        $this->assertEquals(
+            ['id0' => get_admin()->id, 'id1' => $other->id, 'id2' => $user->id],
+            $DB->get_records_menu('local_oer_elements', null, 'identifier', 'identifier,usermodified')
+        );
+    }
 }

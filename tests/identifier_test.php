@@ -125,4 +125,15 @@ final class identifier_test extends \advanced_testcase {
         $this->expectExceptionMessage('Identifier contains not allowed characters: ' . $exception);
         identifier::decompose($exception);
     }
+
+    /**
+     * Test the maximum length of an identifier.
+     *
+     * @return void
+     */
+    public function test_validate_maximum_length(): void {
+        $prefix = 'oer:moodle@localhost:file:contenthash:';
+        $this->assertTrue(identifier::validate($prefix . str_repeat('a', 255 - strlen($prefix))));
+        $this->assertFalse(identifier::validate($prefix . str_repeat('a', 256 - strlen($prefix))));
+    }
 }

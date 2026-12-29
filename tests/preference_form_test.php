@@ -110,4 +110,85 @@ final class preference_form_test extends \advanced_testcase {
         $record = $DB->get_record('local_oer_preference', ['courseid' => $course->id]);
         $this->assertEquals('Unit test, New tag', $record->tags);
     }
+
+    /**
+     * Stored state and the expected checkbox value.
+     *
+     * @return array
+     */
+    public static function state_provider(): array {
+        return [
+            'Not set' => [null, false],
+            'No state' => [0, false],
+            'Release, not supported in preferences anymore' => [1, false],
+            'Ignore' => [2, true],
+        ];
+    }
+
+    /**
+     * Test that the stored preferences are loaded.
+     *
+     * @dataProvider state_provider
+     * @param int|null $state
+     * @param bool $ignored
+     * @return void
+     */
+    public function test_stored_values_are_loaded(?int $state, bool $ignored): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $DB->insert_record('local_oer_preference', [
+            'courseid' => $course->id,
+            'context' => 2,
+            'license' => 'cc-4.0',
+            'persons' => null,
+            'tags' => 'tag1,tag2',
+            'language' => 'en',
+            'resourcetype' => null,
+            'classification' => null,
+            'state' => $state,
+            'usermodified' => 2,
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ]);
+        $form = new preference_form(null, ['courseid' => $course->id]);
+        $property = new \ReflectionProperty(\moodleform::class, '_form');
+        $property->setAccessible(true);
+        $mform = $property->getValue($form);
+        $this->assertEquals([2], (array) $mform->getElementValue('context'));
+        $this->assertEquals(['cc-4.0'], (array) $mform->getElementValue('license'));
+        $this->assertEquals(['en'], (array) $mform->getElementValue('language'));
+        $this->assertEquals(['nopref'], (array) $mform->getElementValue('resourcetype'));
+        $this->assertSame('tag1,tag2', $mform->getElementValue('storedtags'));
+        $this->assertSame($ignored, (bool) $mform->getElementValue('ignore'));
+    }
+
+    /**
+     * Test that 'no preference' values are stored as null.
+     *
+     * @return void
+     */
+    public function test_update_metadata_no_preference(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $form = new preference_form(null, ['courseid' => $course->id]);
+        $form->update_metadata([
+            'courseid' => $course->id,
+            'context' => 'nopref',
+            'license' => 'nopref',
+            'storedperson' => '',
+            'storedtags' => '',
+            'language' => 'nopref',
+            'resourcetype' => 'nopref',
+            'ignore' => 1,
+        ]);
+        $record = $DB->get_record('local_oer_preference', ['courseid' => $course->id]);
+        foreach (['context', 'license', 'persons', 'tags', 'language', 'resourcetype', 'classification'] as $field) {
+            $this->assertNull($record->$field, $field);
+        }
+        $this->assertEquals(2, $record->state);
+    }
 }

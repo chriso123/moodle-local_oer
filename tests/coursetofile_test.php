@@ -32,6 +32,7 @@ use local_oer\modules\element;
 defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/helper/testcourse.php');
+require_once(__DIR__ . '/fixtures/testmodule.php');
 
 /**
  * Class coursetofile_test
@@ -152,5 +153,44 @@ final class coursetofile_test extends \advanced_testcase {
         $this->assertEquals('external2', $courses[$course1->id]['courseinfo'][2]['coursecode']);
         $this->assertEquals('moodlecourse-' . $course2->id, $courses[$course2->id]['courseinfo'][0]['coursecode']);
         $this->assertEquals('external1', $courses[$course2->id]['courseinfo'][1]['coursecode']);
+    }
+
+    /**
+     * Test that external elements do not have course metadata per file.
+     *
+     * @return void
+     */
+    public function test_get_courses_metadata_for_file_external(): void {
+        $this->assertSame([], coursetofile::get_courses_metadata_for_file(testmodule::create_external_element(), 1));
+    }
+
+    /**
+     * Test that the overwritten state is used instead of the default.
+     *
+     * @return void
+     */
+    public function test_get_courses_metadata_for_file_overwritten(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $helper = new testcourse();
+        $course = $this->getDataGenerator()->create_course();
+        $helper->generate_resource($course, $this->getDataGenerator());
+        $helper->sync_course_info($course->id);
+        $element = filelist::get_single_file($course->id, $helper->get_identifier_of_first_found_file($course));
+
+        $courses = coursetofile::get_courses_metadata_for_file($element, $course->id);
+        $this->assertEquals(1, $courses[$course->id]['courseinfo'][0]['state'], 'Editor course is active by default.');
+        $DB->insert_record('local_oer_coursetofile', [
+            'contenthash' => $helper->get_contenthash_of_first_found_file($course),
+            'courseid' => $course->id,
+            'coursecode' => 'moodlecourse-' . $course->id,
+            'state' => coursetofile::COURSETOFILE_DISABLED,
+            'usermodified' => 2,
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ]);
+        $courses = coursetofile::get_courses_metadata_for_file($element, $course->id);
+        $this->assertEquals(0, $courses[$course->id]['courseinfo'][0]['state']);
     }
 }

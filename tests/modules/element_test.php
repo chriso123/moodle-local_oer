@@ -376,4 +376,16 @@ final class element_test extends \advanced_testcase {
         $this->expectExceptionMessage('Not all fields for information set.');
         $element->add_information('pluginname', 'local_oer', '', null, '');
     }
+
+    /**
+     * Test that incomplete information cannot be merged.
+     *
+     * @return void
+     */
+    public function test_merge_information_exception(): void {
+        $element = new element('oermod_resource\module', element::OERTYPE_MOODLEFILE);
+        $this->expectException('coding_exception');
+        $this->expectExceptionMessage('Not all fields for information set.');
+        $element->merge_information([new information()]);
+    }
 }

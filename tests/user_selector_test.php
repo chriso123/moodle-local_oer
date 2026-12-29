@@ -161,4 +161,35 @@ final class user_selector_test extends \advanced_testcase {
         $result = $selector->find_users('Fay');
         $this->assertCount(99, $result['Authorised users'], 'One got deleted.');
     }
+
+    /**
+     * Test the group names for a small amount of users without a search string.
+     *
+     * @return void
+     */
+    public function test_find_users_without_search(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $user = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $DB->insert_record('local_oer_userlist', [
+            'userid' => $user->id,
+            'type' => userlist::TYPE_A,
+            'usermodified' => 2,
+            'timecreated' => time(),
+            'timemodified' => time(),
+        ]);
+
+        $selector = new user_selector('allowed', ['displayallowedusers' => true, 'type' => userlist::TYPE_A]);
+        $result = $selector->find_users('');
+        $this->assertSame([get_string('oerusers', 'local_oer')], array_keys($result));
+        $this->assertEquals([$user->id], array_keys(reset($result)));
+
+        $selector = new user_selector('potential', ['type' => userlist::TYPE_A]);
+        $result = $selector->find_users('');
+        $this->assertSame([get_string('potusers', 'local_oer')], array_keys($result));
+        $this->assertArrayHasKey($other->id, reset($result));
+        $this->assertArrayNotHasKey($user->id, reset($result));
+    }
 }

@@ -761,4 +761,17 @@ final class release_test extends \advanced_testcase {
         $this->assertEmpty($prepareclassification->invoke($filedata, ''));
         // As there exist no subplugin to run the next lines of code in the base plugin, this test remains incomplete.
     }
+
+    /**
+     * Test that a snapshot with an unknown type cannot be released.
+     *
+     * @return void
+     */
+    public function test_get_file_release_metadata_json_unknown_type(): void {
+        $method = new \ReflectionMethod(release::class, 'get_file_release_metadata_json');
+        $method->setAccessible(true);
+        $this->expectException('coding_exception');
+        $this->expectExceptionMessage('Element type not set');
+        $method->invoke(null, (object) ['type' => 99], 'v2.0.0');
+    }
 }

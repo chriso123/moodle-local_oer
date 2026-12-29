@@ -110,4 +110,16 @@ final class license_test extends \advanced_testcase {
         $this->assertArrayHasKey('nopref', $list);
         $this->assertArrayHasKey('cc-nc-4.0', $list, '2023-11-02 Updated because of license change');
     }
+
+    /**
+     * Test that licences not supported by the subplugin are not in the list, except for the preferences.
+     *
+     * @return void
+     */
+    public function test_get_license_select_data_not_supported(): void {
+        $this->resetAfterTest();
+        $this->assertSame(['cc-4.0'], array_keys(license::get_licenses_select_data(false, ['cc-4.0', 'doesnotexist'])));
+        $this->assertSame([], license::get_licenses_select_data(false, []));
+        $this->assertArrayHasKey('public', license::get_licenses_select_data(true, []));
+    }
 }

@@ -343,6 +343,11 @@ const showPersonForm = (setInvalid) => {
  * @param {{role: string, firstname: string, lastname: string}} person
  */
 const addPerson = (person) => {
+    // If one of the required fields is empty, reload the form.
+    if (person.firstname === '' || person.lastname === '') {
+        showPersonForm(true);
+        return;
+    }
     let names = document.querySelector('[name="storedperson"]').value;
     if (names !== '') {
         names = JSON.parse(names);
@@ -362,11 +367,7 @@ const addPerson = (person) => {
                 names.persons[key].lastname = person.lastname;
             }
         });
-        // If one of the required fields is empty, reload the form.
-        if (person.firstname === '' || person.lastname === '') {
-            showPersonForm(true);
-            return;
-        } else if (!found) {
+        if (!found) {
             names.persons.push(person);
             document.querySelector('[name="storedperson"]').value = JSON.stringify(names);
         } else if (update) {

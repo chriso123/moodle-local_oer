@@ -58,6 +58,18 @@ export const showFiles = async (init, keepFocus) => {
 };
 
 /**
+ * Escape a plain text, so that it can be used as HTML.
+ *
+ * @param {string} text
+ * @return {string}
+ */
+const escapeHtml = (text) => {
+    const element = document.createElement('span');
+    element.textContent = text;
+    return element.innerHTML;
+};
+
+/**
  * Load a form from the backend and show it in a modal.
  *
  * @param {string} type
@@ -92,7 +104,7 @@ const showFormModal = async (form, type, title, options) => {
     const modaltype = type === 'nosave' ? ModalFactory.types.CANCEL : ModalFactory.types.SAVE_CANCEL;
     const modal = await ModalFactory.create({
         type: modaltype,
-        title: title,
+        title: escapeHtml(title), // The title is a plain text, but the modal uses it as HTML.
         body: form,
     });
     modal.setLarge();

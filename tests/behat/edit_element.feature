@@ -201,7 +201,23 @@ Feature: The metadata of a file can be edited
       | title                      |
       | Questions & answers        |
       | A &quot;quoted&quot; title |
-      | A &#92;u003cb&#92;u003e    |
+
+  Scenario Outline: Encoded characters in the title of a file are not used as HTML
+    Given I am on the "Course 1" "local_oer > main page" page logged in as "teacher1"
+    When I click on "Edit" "link" in the "lecture.pdf" "local_oer > Element"
+    And I set the field "Title" to "Encoded <title>"
+    And I click on "Save changes" "button" in the "lecture.pdf" "dialogue"
+    Then I should see "Encoded" in the ".card-title" "css_element"
+    And ".card-title b" "css_element" should not exist
+    And I click on "Edit" "link" in the "Encoded" "local_oer > Element"
+    And I should see "Encoded" in the ".modal-title" "css_element"
+    And ".modal-title b" "css_element" should not exist
+
+    Examples:
+      | title                         |
+      | &#92;u003cb&#92;u003ex        |
+      | &#60;b&#62;x&#60;/b&#62;      |
+      | &lt;b&gt;x&lt;/b&gt;          |
 
   @accessibility
   Scenario: The form is accessible

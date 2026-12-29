@@ -228,11 +228,11 @@ class fileinfo_form extends \moodleform {
     private function try_to_remove_duplicates(array &$people) {
         foreach ($people as $key => $person) {
             foreach ($people as $innerkey => $compare) {
-                if ($innerkey == $key) {
-                    continue;
+                if ($innerkey == $key || !isset($people[$key]) || !isset($people[$innerkey])) {
+                    continue; // Same entry, or one of them has already been removed.
                 }
-                $compare1 = $person->role . ($person->fullname ?? $person->firstname . $person->lastname);
-                $compare2 = $compare->role . ($compare->fullname ?? $compare->firstname . $compare->lastname);
+                $compare1 = $person->role . ($person->fullname ?? $person->firstname . ' ' . $person->lastname);
+                $compare2 = $compare->role . ($compare->fullname ?? $compare->firstname . ' ' . $compare->lastname);
                 if ($compare1 == $compare2) {
                     // Found a duplicate, remove the full name version if any.
                     if (isset($person->fullname)) {

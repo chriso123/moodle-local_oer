@@ -233,10 +233,10 @@ class filestate {
         $resources = formhelper::lom_resource_types();
         // It ain`t much, but it`s honest work.
         $linebreak = str_replace("\r\n", '<br>', $data->description);
-        $firstbreak = strpos($linebreak, '<br>');
+        $firstbreak = \core_text::strpos($linebreak, '<br>');
         $firstline = $firstbreak && $firstbreak < 80 ? $firstbreak : 80;
-        $heading = substr($linebreak, 0, $firstline);
-        $body = substr($linebreak, $firstline, strlen($linebreak));
+        $heading = \core_text::substr($linebreak, 0, $firstline);
+        $body = \core_text::substr($linebreak, $firstline);
         $simplemetadata = [
                 [
                         'name' => get_string('title', 'local_oer'),

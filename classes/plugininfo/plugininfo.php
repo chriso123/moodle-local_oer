@@ -93,10 +93,7 @@ abstract class plugininfo extends base {
      */
     public static function plugin_is_enabled(string $plugin) {
         $config = get_config('local_oer', static::$enabledplugins);
-        if (strpos($config, $plugin) !== false) {
-            return true;
-        }
-        return false;
+        return in_array($plugin, array_map('trim', explode(',', (string) $config)), true);
     }
 
     /**

@@ -453,7 +453,7 @@ class fileinfo_form extends \moodleform {
         if (empty($data['title'])) {
             $errors['title'] = get_string('required');
         }
-        if (strlen($data['title']) > 255) {
+        if (\core_text::strlen($data['title']) > 255) {
             $errors['title'] = get_string('maximumchars', '', 255);
         }
         return $errors;

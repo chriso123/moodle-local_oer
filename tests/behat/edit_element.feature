@@ -187,6 +187,22 @@ Feature: The metadata of a file can be edited
     Then I should see "This file has already been released and cannot be edited anymore."
     And "Save changes" "button" should not exist
 
+  Scenario Outline: The title of a file is shown as it has been entered
+    Given I am on the "Course 1" "local_oer > main page" page logged in as "teacher1"
+    When I click on "Edit" "link" in the "lecture.pdf" "local_oer > Element"
+    And I set the field "Title" to "<title>"
+    And I click on "Save changes" "button" in the "lecture.pdf" "dialogue"
+    Then I should see "<title>" in the ".card-title" "css_element"
+    And I click on "Display dropdown" "button"
+    And I click on "Select list view" "menuitem"
+    And I should see "<title>" in the ".card-title" "css_element"
+
+    Examples:
+      | title                      |
+      | Questions & answers        |
+      | A &quot;quoted&quot; title |
+      | A &#92;u003cb&#92;u003e    |
+
   @accessibility
   Scenario: The form is accessible
     Given I am on the "Course 1" "local_oer > main page" page logged in as "teacher1"

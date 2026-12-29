@@ -33,7 +33,7 @@ import * as UserPreference from 'local_oer/userpreferences-lazy';
  * @returns {any}
  */
 export const getOutputValues = (init) => {
-    const filelist = document.getElementById("local-oer-overview-filelist").innerHTML;
+    const filelist = document.getElementById("local-oer-overview-filelist").textContent;
     const output = JSON.parse(filelist);
     output.init = init === undefined ? false : init;
     output.shownavigation = output.files.length > 0;

@@ -156,14 +156,14 @@ const saveForm = async (modal, element, options, type, title) => {
 
 const replaceFileInfo = (promises) => {
     return promises[0].then((response) => {
-        const filelist = document.getElementById("local-oer-overview-filelist").innerHTML;
+        const filelist = document.getElementById("local-oer-overview-filelist").textContent;
         const output = JSON.parse(filelist);
         output.files.forEach((file, index) => {
             if (file.identifier === response.file.identifier) {
                 output.files[index] = response.file;
             }
         });
-        document.getElementById("local-oer-overview-filelist").innerHTML = JSON.stringify(output);
+        document.getElementById("local-oer-overview-filelist").textContent = JSON.stringify(output);
         return showFiles(false, true);
     }).catch(Log.error);
 };
@@ -177,7 +177,7 @@ const replaceFileInfo = (promises) => {
  */
 export const prepareFiles = (promises, init) => {
     return promises[0].then((response) => {
-        document.getElementById("local-oer-overview-filelist").innerHTML = JSON.stringify(response);
+        document.getElementById("local-oer-overview-filelist").textContent = JSON.stringify(response);
         return showFiles(init, true);
     }).catch(Log.error);
 };
@@ -458,7 +458,7 @@ const showPagination = async () => {
     const courseid = document.getElementById("local_oer_files_main_area").dataset.courseid;
     // Filecount is the number of elements currently available due to filter restrictions.
     let filecount = parseInt(localStorage.getItem('local-oer-pagination-filecount-' + courseid), 10);
-    const filelist = document.getElementById("local-oer-overview-filelist").innerHTML;
+    const filelist = document.getElementById("local-oer-overview-filelist").textContent;
     const output = JSON.parse(filelist);
     const filemax = output.files.length;
     let selected = localStorage.getItem('local-oer-pagination-selected-' + courseid);

@@ -38,6 +38,7 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 {{#isadmin}}
     <form action="{{releaseurl}}" method="POST">
+        <input type="hidden" name="sesskey" value="{{sesskey}}"/>
         <input type="submit" class="btn btn-outline-primary" name="create_snapshots" value="Create snapshots now"/>
     </form>
 {{/isadmin}}

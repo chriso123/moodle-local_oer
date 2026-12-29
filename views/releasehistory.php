@@ -40,7 +40,7 @@ $PAGE->set_pagelayout('admin');
 
 global $DB, $CFG;
 
-if (optional_param('create_snapshots', false, PARAM_BOOL)) {
+if (optional_param('create_snapshots', false, PARAM_BOOL) && data_submitted() && confirm_sesskey()) {
     \local_oer\helper\snapshothelper::create_snapshots_of_all_active_courses();
 }
 
@@ -60,6 +60,7 @@ foreach ($activecourses as $course) {
 
 $data['releaseurl'] = $url;
 $data['isadmin'] = is_siteadmin();
+$data['sesskey'] = sesskey();
 
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_oer/releasehistory', $data);

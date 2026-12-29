@@ -40,6 +40,7 @@ class behat_local_oer extends behat_base {
      * | manage users    | List of users that are allowed or not allowed          |
      * | log             | Log entries                                            |
      * | release history | Courses with released files                            |
+     * | release link    | Release history, opened with the parameter of the button |
      * | release time    | Form to set the time of the next release               |
      * | creators        | Public list of authorised users                        |
      *
@@ -57,6 +58,8 @@ class behat_local_oer extends behat_base {
                 return new moodle_url('/local/oer/views/log.php');
             case 'release history':
                 return new moodle_url('/local/oer/views/releasehistory.php');
+            case 'release link':
+                return new moodle_url('/local/oer/views/releasehistory.php', ['create_snapshots' => 1]);
             case 'release time':
                 return new moodle_url('/local/oer/views/time_config.php');
             case 'creators':

@@ -34,6 +34,11 @@ Feature: Files are released regularly
     When I press "Create snapshots now"
     Then "Course 1" row "Files" column of "generaltable" table should contain "1"
 
+  Scenario: A release is only started with the button
+    When I am on the "local_oer > release link" page logged in as "admin"
+    Then I should see "Files" in the ".generaltable" "css_element"
+    And "Course 1" "table_row" should not exist
+
   Scenario: A manager sees the released files but cannot start a release
     Given the following "local_oer > releases" exist:
       | course |

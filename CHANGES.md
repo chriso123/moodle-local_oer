@@ -26,6 +26,7 @@ This release contains security fixes. Updating is recommended for all installati
 **Improved**
 * Accessibility of tables, lists, menus and the ignore checkbox, and contrast of ignored elements
 * Extend PHPUnit tests, add Behat tests and a data generator
+* Moodle 4.5 is now the minimum version required for the installation
 
 ### 2025-12-12 - v2.4.0
 * Remove support for Moodle < 4.5

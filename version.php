@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->version = 2026123000;
-$plugin->requires = 2021051700;
+$plugin->requires = 2024100700; // Moodle 4.5.
 $plugin->component = 'local_oer';
 $plugin->release = 'v2.5.0';
 $plugin->maturity = MATURITY_STABLE;

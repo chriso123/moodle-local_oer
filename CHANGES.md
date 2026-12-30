@@ -1,14 +1,10 @@
-### 2026-12-30 - v2.5.0
+### 2026-12-30 - v2.6.0
 This release contains security fixes. Updating is recommended for all installations.
 
 **Security**
 * Improve permission checks and the validation of submitted values in forms and services
 * Improve the output of titles and course metadata
 * The manual release and the ZIP download are only available for administrators when developer debugging is enabled
-
-**New**
-* Send a reminder email to users before the next release of files (new settings, disabled by default)
-* Support multiple languages in the reminder email with mlang tags
 
 **Fixed**
 * Dropdown menus, badges and the course metadata selection work with Moodle 5.0 and 5.1 (Bootstrap 5)
@@ -24,9 +20,14 @@ This release contains security fixes. Updating is recommended for all installati
 * Unknown file types are shown with a default icon
 
 **Improved**
-* Accessibility of tables, lists, menus and the ignore checkbox, and contrast of ignored elements
+* Accessibility of tables, lists and the ignore checkbox, and contrast of ignored elements
 * Extend PHPUnit tests, add Behat tests and a data generator
 * Moodle 4.5 is now the minimum version required for the installation
+
+### 2026-07-29 - v2.5.0
+* Send a reminder email to users before the next release of files (new settings, disabled by default)
+* Support multiple languages in the reminder email with mlang tags
+* Add labels for screen readers to the dropdown menus
 
 ### 2025-12-12 - v2.4.0
 * Remove support for Moodle < 4.5

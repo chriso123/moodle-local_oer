@@ -25,10 +25,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026072100;
+$plugin->version = 2026123000;
 $plugin->requires = 2021051700;
 $plugin->component = 'local_oer';
-$plugin->release = 'v2.4.0';
+$plugin->release = 'v2.5.0';
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [];
 $plugin->supported    = [405, 501];

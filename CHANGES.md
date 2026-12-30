@@ -1,3 +1,32 @@
+### 2026-12-30 - v2.5.0
+This release contains security fixes. Updating is recommended for all installations.
+
+**Security**
+* Improve permission checks and the validation of submitted values in forms and services
+* Improve the output of titles and course metadata
+* The manual release and the ZIP download are only available for administrators when developer debugging is enabled
+
+**New**
+* Send a reminder email to users before the next release of files (new settings, disabled by default)
+* Support multiple languages in the reminder email with mlang tags
+
+**Fixed**
+* Dropdown menus, badges and the course metadata selection work with Moodle 5.0 and 5.1 (Bootstrap 5)
+* Preferences can be saved and reset when ignored is not checked, and are not submitted anymore when a tag is added
+* Names of people are stored without URL encoding. Names that are already stored are not changed, save the metadata again to correct them
+* First and last name are also required for the first person
+* Duplicate persons are reduced to one entry instead of being removed
+* Special characters and parts of existing tags can be used in tags
+* The length of titles is counted in characters instead of bytes
+* All custom release dates are validated, not only the last one
+* Identifiers support Moodle sites with a port in the URL
+* ZIP download handles courses without released files
+* Unknown file types are shown with a default icon
+
+**Improved**
+* Accessibility of tables, lists, menus and the ignore checkbox, and contrast of ignored elements
+* Extend PHPUnit tests, add Behat tests and a data generator
+
 ### 2025-12-12 - v2.4.0
 * Remove support for Moodle < 4.5
 * Add support for Moodle 5.0 and 5.1

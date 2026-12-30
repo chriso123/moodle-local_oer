@@ -44,6 +44,7 @@ $PAGE->set_heading($course->fullname);
 $PAGE->set_pagelayout('incourse');
 
 $allowed = \local_oer\userlist\userlist::user_is_allowed($USER->id);
+$devtools = \local_oer\helper\devtools::available();
 
 if ($allowed) {
     // If no courseinfo is stored yet, run the sync task.
@@ -54,7 +55,7 @@ if ($allowed) {
     $PAGE->requires->js_call_amd('local_oer/main-lazy', 'init', ['courseid' => $courseid]);
 }
 
-if ($allowed && optional_param('download_zip', false, PARAM_BOOL)) {
+if ($allowed && $devtools && optional_param('download_zip', false, PARAM_BOOL) && confirm_sesskey()) {
     $zipper = new \local_oer\zipper();
     $zipper->download_zip_file($courseid);
 }
@@ -74,7 +75,8 @@ $data = [
         'allowed' => $allowed,
         'notallowed' => get_config('local_oer', 'notallowedtext'),
         'releaseinfo' => \local_oer\time\time_settings::get_timeslot_output(1),
-        'isadmin' => is_siteadmin(), // Used for ZIP Download button, eventually add a new capability.
+        'devtools' => $devtools, // Used for ZIP Download button.
+        'sesskey' => sesskey(),
         'uploadinfotext' => $uploadinfotext,
 ];
 

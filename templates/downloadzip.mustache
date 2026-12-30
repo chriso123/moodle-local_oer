@@ -32,8 +32,9 @@ along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
     }
   }}
 
-{{#isadmin}}
+{{#devtools}}
     <form action="{{downloadurl}}" method="POST">
+        <input type="hidden" name="sesskey" value="{{sesskey}}"/>
         <input type="submit" class="btn btn-outline-primary" name="download_zip" value="Download Zipfile"/>
     </form>
-{{/isadmin}}
+{{/devtools}}

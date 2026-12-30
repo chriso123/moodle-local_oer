@@ -33,6 +33,11 @@ Feature: Access to the OER plugin is restricted
     And I should not see "Access not permitted"
     And "Download Zipfile" "button" should not exist
 
+  Scenario: A teacher cannot download the released files
+    Given I am on the "Course 1" "local_oer > main page" page logged in as "teacher1"
+    When I am on the "Course 1" "local_oer > zip download" page
+    Then I should see "Next release of files"
+
   Scenario: A teacher that is not on the list of allowed users gets an information
     Given the following config values are set as admin:
       | notallowedtext | Please contact the OER team | local_oer |

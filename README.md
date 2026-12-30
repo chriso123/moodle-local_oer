@@ -30,7 +30,7 @@ After installation of the plugin, there are several settings that can be made:
 * `local_oer | uselicensereplacement` When enabled, an additional textarea will appear below. (Default: No)
 * `local_oer | licensereplacement` Enter replacements for the moodle license shortnames in the format: `cc-nd=>CC BY-ND 3.0`. The exchange takes place when the metadata is queried.
 * `local_oer | zipperfilesize` Size of the ZIP files. The Zipper is a helper that can be used by upload subplugins to create ZIP Packages from released files in courses. For
-  administrators there is a Download ZIP button in the OER view in courses, but this always generates only one ZIP of full size and ignores this setting.
+  administrators there is a Download ZIP button in the OER view in courses when developer debugging is enabled, but this always generates only one ZIP of full size and ignores this setting.
 * `local_oer | allowedlist` The capabilities to use the oer plugin are set for the editingteacher role by default. An allowance list is used to allow instructors to share files for
   OER. If all editingteachers should get access to it. This setting can be turned off, and the list then is used as disallowance list.
 * `local_oer | notallowedtext` The text that is shown to editingteachers when they are not allowed to use the plugin.
@@ -61,6 +61,8 @@ courses with amount of files)
 
 A task is running regularly and create snapshots of files marked for release. The release cycle can be configured in settings (see `local_oer | next_upload_window`). Predefined
 values can be selected (like Daily, Monthly etc..) or a custom setting is made (like 15.02;10.07 - this will then run every year on the given dates).
+
+For development and testing, administrators can start a release manually in the release history. The button is only available when developer debugging is enabled.
 
 When the pull service is active the newest releases can be requested on `https://*yourmoodledomain*/local/oer/public_metadata.php`. It also includes links to the files.
 
